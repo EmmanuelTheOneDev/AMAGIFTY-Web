@@ -1,0 +1,32 @@
+import { CTABand } from "@/components/CTABand";
+import { EventEnquiryForm } from "@/components/EventEnquiryForm";
+import { PageHero } from "@/components/PageHero";
+
+export const metadata = {
+  title: "Book an Event | AMAGIFTY",
+  description: "Tell AMAGIFTY about your event and continue the enquiry on WhatsApp.",
+};
+
+export default function BookEventPage() {
+  return (
+    <>
+      <PageHero
+        eyebrow="Event enquiry"
+        title="Tell us about your event."
+        description="A few details help us understand what you need. You review the message before sending it to us on WhatsApp."
+        crumbs={[{ label: "Event Coverage", href: "/event-coverage" }, { label: "Book an Event" }]}
+      />
+      <section className="section section-dark">
+        <div className="container">
+          <EventEnquiryForm />
+        </div>
+      </section>
+      <CTABand
+        title="Prefer to just chat?"
+        description="Use the floating Chat with us button anywhere on the site, or reach us on the contact page."
+        href="/contact"
+        label="Contact Details"
+      />
+    </>
+  );
+}

@@ -1,0 +1,2 @@
+﻿group_id,type,asset_ids,sha256,reason,action_required
+EXACT-1,exact-duplicate,L13|L13B,1E0ED595B6B39C2ED7F90CE074FCA6F5A9463C7C885BEDEC5170EF3495E2A064,Identical SHA-256 checksums,Do not delete either original; mark one duplicate in shortlist

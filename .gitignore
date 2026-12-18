@@ -1,0 +1,34 @@
+# Local portfolio staging: originals, generated previews and thumbnails are working files, not source.
+portfolio-work/source-read-only/
+portfolio-work/previews/thumbs/
+portfolio-work/previews/images/
+portfolio-work/previews/videos/
+portfolio-work/previews/contact-sheets/*/
+portfolio-work/review/*.png
+portfolio-work/review/*.jpg
+# Local original working copies (large, unapproved for publication)
+portfolio-work/*.mov
+portfolio-work/*.mp4
+portfolio-work/*.MOV
+portfolio-work/*.MP4
+
+# Secrets and local environment
+.env
+.env.local
+.env.*.local
+*.key
+*.pem
+
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+*.tsbuildinfo
+.vercel/
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

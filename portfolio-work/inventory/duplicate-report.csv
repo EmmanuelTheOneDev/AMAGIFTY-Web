@@ -1,0 +1,5 @@
+group_id,type,asset_ids,reason,action_required
+DUP-01,near-duplicate-candidate,L03|L15,"Similar corporate event naming (April Vanguard / Vanguard event); different sizes 175.7 MB and 157.8 MB",Review thumbnails then compare originals; do not delete or merge
+DUP-02,near-duplicate-candidate,L07|L13,"Related titles (Highlights of OFM Tradefare / OFM Tradefare BTS); different sizes 160.2 MB and 71.4 MB",Review thumbnails then compare originals; do not delete or merge
+DUP-03,part-series,L04|L05,"Chief Birthday food Prt and Chief Event cocktail Prt 2 may be parts of one event or different events",Confirm with owner before grouping into one case study
+DUP-04,ambiguous-naming,P01|P02,"Both files use generated copy_<UUID>.mov names in the Proposal folder",Confirm content and public-use consent before shortlisting
