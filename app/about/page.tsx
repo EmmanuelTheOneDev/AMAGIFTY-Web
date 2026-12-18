@@ -1,7 +1,6 @@
-import Image from "next/image";
+﻿import Image from "next/image";
 import { CTABand } from "@/components/CTABand";
 import { PageHero } from "@/components/PageHero";
-import { unsplash } from "@/lib/content";
 
 export const metadata = {
   title: "About | AMAGIFTY",
@@ -13,37 +12,43 @@ export default function AboutPage() {
     <>
       <PageHero
         eyebrow="About AMAGIFTY"
-        title="We keep the moments that matter."
-        description="AMAGIFTY Visuals & Events works across event coverage, content creation and social media management."
+        title="WE KEEP THE MOMENTS THAT MATTER."
+        description="Event coverage, content creation and social media management, shaped around real people and real celebrations."
         crumbs={[{ label: "About" }]}
+        imageSrc="/media/portfolio/posters/L12-poster.jpg"
+        imageAlt="AMAGIFTY event moment"
       />
-      <section className="section section-dark">
-        <div className="container">
-          <div className="grid-2" style={{ alignItems: "center" }}>
-            <div style={{ position: "relative", minHeight: "26rem", border: "1px solid var(--border-dark)" }}>
-              <Image src={unsplash.about} alt="Event atmosphere" fill sizes="(max-width: 700px) 100vw, 50vw" style={{ objectFit: "cover" }} />
+
+      <section className="section" style={{ background: "var(--paper)" }}>
+        <div className="container about-layout">
+          <div className="about-image-wrap">
+            <div className="about-image-main">
+              <Image src="/media/portfolio/posters/P03-poster.jpg" alt="Event details captured by AMAGIFTY" fill sizes="(max-width: 900px) 100vw, 45vw" style={{ objectFit: "cover" }} />
             </div>
-            <div className="stack">
-              <p className="eyebrow">Our approach</p>
-              <h2 className="h2">Real moments, carefully framed.</h2>
-              <div className="prose">
-                <p>
-                  We cover the day as it unfolds &mdash; the people, the details and the energy that make
-                  an event your own. The result is content you can revisit, share and keep.
-                </p>
-                <p>
-                  Alongside event coverage, we help individuals and businesses stay present on social
-                  media with flexible management shaped around their goals.
-                </p>
-                <p>
-                  Every enquiry is handled directly. Pricing for weddings is shown as supplied; other
-                  coverage and social media work is quoted individually.
-                </p>
-              </div>
+            <div className="about-image-inset">
+              <Image src="/media/portfolio/posters/L01-poster.jpg" alt="Celebration moment" fill sizes="220px" style={{ objectFit: "cover" }} />
+            </div>
+          </div>
+          <div className="about-copy">
+            <p className="eyebrow">Our approach</p>
+            <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500, maxWidth: "14ch" }}>Real moments, carefully framed.</h2>
+            <div className="prose">
+              <p>
+                We cover the day as it unfolds , the people, the details and the energy that make
+                an event your own. The result is content you can revisit, share and keep.
+              </p>
+              <p>
+                Alongside event coverage, we help individuals and businesses stay present on social
+                media with flexible management shaped around their goals.
+              </p>
+              <p>
+                Every enquiry is handled directly. We listen first, then shape the coverage and content around what matters most to you.
+              </p>
             </div>
           </div>
         </div>
       </section>
+
       <section className="section section-soft">
         <div className="container">
           <div className="grid-3">
@@ -53,7 +58,9 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
       <CTABand title="Work with us." description="Start with a conversation and we will take it from there." />
     </>
   );
 }
+

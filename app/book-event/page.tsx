@@ -1,4 +1,4 @@
-import { CTABand } from "@/components/CTABand";
+﻿import { CTABand } from "@/components/CTABand";
 import { EventEnquiryForm } from "@/components/EventEnquiryForm";
 import { PageHero } from "@/components/PageHero";
 
@@ -12,11 +12,13 @@ export default function BookEventPage() {
     <>
       <PageHero
         eyebrow="Event enquiry"
-        title="Tell us about your event."
+        title="TELL US ABOUT YOUR DAY."
         description="A few details help us understand what you need. You review the message before sending it to us on WhatsApp."
         crumbs={[{ label: "Event Coverage", href: "/event-coverage" }, { label: "Book an Event" }]}
+        imageSrc="/media/portfolio/posters/L13-poster.jpg"
+        imageAlt="Event celebration"
       />
-      <section className="section section-dark">
+      <section className="section" style={{ background: "var(--paper)" }}>
         <div className="container">
           <EventEnquiryForm />
         </div>

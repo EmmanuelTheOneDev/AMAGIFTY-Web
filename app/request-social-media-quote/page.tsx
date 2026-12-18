@@ -1,4 +1,4 @@
-import { CTABand } from "@/components/CTABand";
+﻿import { CTABand } from "@/components/CTABand";
 import { PageHero } from "@/components/PageHero";
 import { SocialQuoteForm } from "@/components/SocialQuoteForm";
 
@@ -12,11 +12,13 @@ export default function SocialQuotePage() {
     <>
       <PageHero
         eyebrow="Custom quote"
-        title="Request a social media quote."
+        title="LET'S PLAN YOUR PRESENCE."
         description="Choose your platforms, tell us what you need, and review the WhatsApp message before sending."
         crumbs={[{ label: "Social Media Management", href: "/social-media-management" }, { label: "Request a Quote" }]}
+        imageSrc="/media/portfolio/posters/L10-poster.jpg"
+        imageAlt="Event atmosphere"
       />
-      <section className="section section-dark">
+      <section className="section" style={{ background: "var(--paper)" }}>
         <div className="container"><SocialQuoteForm /></div>
       </section>
       <CTABand

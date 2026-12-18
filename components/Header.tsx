@@ -1,16 +1,24 @@
-"use client";
+﻿"use client";
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { site } from "@/lib/site";
 
 export function Header() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
-    <header className="site-header">
+    <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
       <div className="container header-inner">
         <Link href="/" className="brand" aria-label="AMAGIFTY Visuals and Events home" onClick={() => setOpen(false)}>
           <span className="brand-mark">AMAGIFTY</span>
@@ -31,7 +39,7 @@ export function Header() {
         </nav>
 
         <div className="header-cta">
-          <Link href="/book-event" className="btn btn-primary">Book an Event</Link>
+          <Link href="/book-event" className="btn btn-primary magnetic" data-magnetic>Book an Event</Link>
         </div>
 
         <button

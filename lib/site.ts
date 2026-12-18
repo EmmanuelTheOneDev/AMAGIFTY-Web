@@ -1,4 +1,4 @@
-export const site = {
+﻿export const site = {
   name: "AMAGIFTY Visuals & Events",
   shortName: "AMAGIFTY",
   description:
@@ -16,6 +16,7 @@ export const site = {
   },
   nav: [
     { label: "Home", href: "/" },
+    { label: "The Experience", href: "/experience" },
     { label: "Event Coverage", href: "/event-coverage" },
     { label: "Social Media", href: "/social-media-management" },
     { label: "Portfolio", href: "/portfolio" },

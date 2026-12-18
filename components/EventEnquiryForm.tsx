@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { addOns, eventTypes } from "@/lib/content";
@@ -59,7 +59,7 @@ export function EventEnquiryForm() {
         </div>
         <div className="field">
           <label htmlFor="ev-hours">Approximate coverage hours</label>
-          <input id="ev-hours" className="input" value={form.coverageHours} onChange={(e) => update("coverageHours", e.target.value)} placeholder="e.g. 10am–8pm" />
+          <input id="ev-hours" className="input" value={form.coverageHours} onChange={(e) => update("coverageHours", e.target.value)} placeholder="e.g. 10amâ€“8pm" />
         </div>
         <div className="field field-full">
           <label htmlFor="ev-location">Event location *</label>
@@ -69,11 +69,11 @@ export function EventEnquiryForm() {
           <label htmlFor="ev-package">Preferred package</label>
           <select id="ev-package" className="select" value={form.packageName} onChange={(e) => update("packageName", e.target.value)}>
             <option value="">Custom quote / not sure</option>
-            <option value="Basics / Highlights - 80K">Basics / Highlights - 80K</option>
-            <option value="Hotel Glam Up - 120K">Hotel Glam Up - 120K</option>
-            <option value="Full Package - 200K">Full Package - 200K</option>
+            <option value="Basics / Highlights - ₦80K">Basics / Highlights - ₦80K</option>
+            <option value="Hotel Glam Up - ₦120K">Hotel Glam Up - ₦120K</option>
+            <option value="Full Package - ₦200K">Full Package - ₦200K</option>
           </select>
-          <span className="field-hint">Price labels shown as supplied; currency confirmation is pending. Other events are custom-quoted.</span>
+          <span className="field-hint">Package labels are shown as supplied. Other events are custom-quoted.</span>
         </div>
         <div className="field">
           <label htmlFor="ev-scale">Guest count / scale (optional)</label>
@@ -118,8 +118,11 @@ export function EventEnquiryForm() {
       </div>
       <p className="form-note">
         Your details are used only to prepare a WhatsApp message. Nothing is submitted to a server.
-        Opening WhatsApp does not confirm a booking &mdash; you review and send the message yourself.
+        Opening WhatsApp does not confirm a booking . you review and send the message yourself.
       </p>
     </form>
   );
 }
+
+
+

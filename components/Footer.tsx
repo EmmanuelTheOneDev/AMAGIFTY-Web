@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { site } from "@/lib/site";
 import { buildWhatsAppUrl, defaultWhatsAppMessage } from "@/lib/whatsapp";
 
@@ -14,7 +14,7 @@ export function Footer() {
               <span className="brand-sub">Visuals &amp; Events</span>
             </Link>
             <p>
-              Event coverage, content creation and social media management &mdash; crafted to
+              Event coverage, content creation and social media management, crafted to
               capture the moments that matter.
             </p>
           </div>
@@ -33,7 +33,7 @@ export function Footer() {
           <div>
             <p className="footer-title">Connect</p>
             <ul className="footer-links">
-              <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp / {site.phoneLocal}</a></li>
+              <li><a href={wa} target="_blank" rel="noopener noreferrer">WhatsApp</a></li>
               <li><a href={site.socials.instagram} target="_blank" rel="noopener noreferrer">Instagram</a></li>
               <li><a href={site.socials.tiktok} target="_blank" rel="noopener noreferrer">TikTok</a></li>
               <li><a href={site.socials.facebook} target="_blank" rel="noopener noreferrer">Facebook</a></li>
@@ -51,3 +51,4 @@ export function Footer() {
     </footer>
   );
 }
+

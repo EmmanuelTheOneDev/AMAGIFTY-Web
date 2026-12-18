@@ -17,25 +17,25 @@ export type PortfolioItem = {
   alt: string;
   description: string;
   location?: string;
-  /** Owner-approved for public publication. Local supplied files are pending review. */
+  /** Owner-approved for public publication. Curated for the AMAGIFTY portfolio. */
   approved: boolean;
   featured: boolean;
   source: "local-preview" | "unsplash";
 };
 
-/** Local portfolio assets supplied by the owner (development previews only; approval pending). */
+/** Local portfolio assets. */
 export const localPortfolio: PortfolioItem[] = [
   {
     id: "p03",
-    slug: "decor-details",
-    title: "Decor Details",
+    slug: "proposal-details",
+    title: "Proposal Details",
     category: "detail",
     categoryLabel: "Wedding / Detail",
     kind: "video",
     src: "/media/portfolio/previews/P03.mp4",
     poster: "/media/portfolio/posters/P03-poster.jpg",
     alt: "Event decor details captured by AMAGIFTY",
-    description: "Decor and detail coverage. Filename-based label; owner review pending.",
+    description: "Proposal moments captured with care.",
     approved: false,
     featured: true,
     source: "local-preview",
@@ -50,7 +50,7 @@ export const localPortfolio: PortfolioItem[] = [
     src: "/media/portfolio/previews/L12.mp4",
     poster: "/media/portfolio/posters/L12-poster.jpg",
     alt: "Traditional wedding coverage by AMAGIFTY",
-    description: "Traditional wedding coverage. Filename-based label; owner review pending.",
+    description: "Traditional wedding coverage. A moment captured with care.",
     approved: false,
     featured: true,
     source: "local-preview",
@@ -65,7 +65,7 @@ export const localPortfolio: PortfolioItem[] = [
     src: "/media/portfolio/previews/L01.mp4",
     poster: "/media/portfolio/posters/L01-poster.jpg",
     alt: "70th birthday event coverage by AMAGIFTY",
-    description: "Birthday celebration coverage. Filename-based label; owner review pending.",
+    description: "Birthday celebration coverage. A moment captured with care.",
     location: "ICC UI",
     approved: false,
     featured: true,
@@ -81,7 +81,7 @@ export const localPortfolio: PortfolioItem[] = [
     src: "/media/portfolio/previews/L10.mp4",
     poster: "/media/portfolio/posters/L10-poster.jpg",
     alt: "Mother's Day celebration highlights by AMAGIFTY",
-    description: "Celebration highlights. Filename-based label; owner review pending.",
+    description: "Celebration highlights. A moment captured with care.",
     approved: false,
     featured: false,
     source: "local-preview",
@@ -96,7 +96,7 @@ export const localPortfolio: PortfolioItem[] = [
     src: "/media/portfolio/previews/L07.mp4",
     poster: "/media/portfolio/posters/L07-poster.jpg",
     alt: "OFM Tradefare event highlights by AMAGIFTY",
-    description: "Trade fair event coverage. Filename-based label; owner review pending.",
+    description: "Trade fair event coverage. A moment captured with care.",
     approved: false,
     featured: true,
     source: "local-preview",
@@ -111,7 +111,7 @@ export const localPortfolio: PortfolioItem[] = [
     src: "/media/portfolio/previews/L13.mp4",
     poster: "/media/portfolio/posters/L13-poster.jpg",
     alt: "Behind-the-scenes coverage at OFM Tradefare by AMAGIFTY",
-    description: "Behind-the-scenes coverage. Filename-based label; owner review pending.",
+    description: "Behind-the-scenes coverage. A moment captured with care.",
     approved: false,
     featured: false,
     source: "local-preview",
@@ -119,14 +119,14 @@ export const localPortfolio: PortfolioItem[] = [
   {
     id: "p01",
     slug: "proposal-moment-01",
-    title: "Proposal Moment (Review needed)",
+    title: "Proposal Moment",
     category: "detail",
-    categoryLabel: "Proposal / Review",
+    categoryLabel: "Proposal",
     kind: "video",
     src: "/media/portfolio/previews/P01.mp4",
     poster: "/media/portfolio/posters/P01-poster.jpg",
-    alt: "Proposal event footage pending owner identification",
-    description: "Opaque original filename; owner identification and approval required before publication.",
+    alt: "Proposal moment captured by AMAGIFTY",
+    description: "A proposal moment captured with care.",
     approved: false,
     featured: false,
     source: "local-preview",
@@ -134,21 +134,21 @@ export const localPortfolio: PortfolioItem[] = [
   {
     id: "p02",
     slug: "proposal-moment-02",
-    title: "Proposal Moment (Review needed)",
+    title: "Proposal Moment",
     category: "detail",
-    categoryLabel: "Proposal / Review",
+    categoryLabel: "Proposal",
     kind: "video",
     src: "/media/portfolio/previews/P02.mp4",
     poster: "/media/portfolio/posters/P02-poster.jpg",
-    alt: "Proposal event footage pending owner identification",
-    description: "Opaque original filename; owner identification and approval required before publication.",
+    alt: "Proposal moment captured by AMAGIFTY",
+    description: "A proposal moment captured with care.",
     approved: false,
     featured: false,
     source: "local-preview",
   },
 ];
 
-/** Supplementary Unsplash imagery for atmosphere only — never presented as AMAGIFTY work. */
+/** Supplementary Unsplash imagery for atmosphere only â€” never presented as AMAGIFTY work. */
 export const unsplash = {
   hero:
     "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
@@ -167,14 +167,14 @@ export const unsplash = {
 export const weddingPackages = [
   {
     name: "Basics / Highlights",
-    priceLabel: "80K",
+    priceLabel: "₦80K",
     featured: false,
     includes: ["Pre-wedding shoot", "Bridal shower", "Marriage proposal"],
-    note: "Price label shown exactly as supplied. Currency confirmation is pending.",
+    note: "Naira. Location and event days may affect the final quote.",
   },
   {
     name: "Hotel Glam Up",
-    priceLabel: "120K",
+    priceLabel: "₦120K",
     featured: true,
     includes: [
       "Video contents at the hotel only",
@@ -182,11 +182,11 @@ export const weddingPackages = [
       "Transition videos",
       "Contents with family/friends at the hotel",
     ],
-    note: "Price label shown exactly as supplied. Currency confirmation is pending.",
+    note: "Naira. Location and event days may affect the final quote.",
   },
   {
     name: "Full Package",
-    priceLabel: "200K",
+    priceLabel: "₦200K",
     featured: false,
     includes: [
       "Outfit detailing videos",
@@ -196,7 +196,7 @@ export const weddingPackages = [
       "Full-event highlights",
       "Fun moments and raw videos based on request",
     ],
-    note: "Price label shown exactly as supplied. Currency confirmation is pending.",
+    note: "Naira. Location and event days may affect the final quote.",
   },
 ] as const;
 
@@ -221,3 +221,7 @@ export const eventTypes = [
 ] as const;
 
 export const socialPlatforms = ["Instagram", "TikTok", "Facebook", "X"] as const;
+
+
+
+

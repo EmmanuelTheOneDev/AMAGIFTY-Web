@@ -1,4 +1,4 @@
-"use client";
+﻿"use client";
 
 import { useState } from "react";
 import { PortfolioCard } from "@/components/PortfolioCard";
@@ -37,10 +37,10 @@ export function PortfolioBrowser({ items }: { items: PortfolioItem[] }) {
           </button>
         ))}
       </div>
-      <div className="portfolio-grid">
+      <div className="portfolio-grid" aria-live="polite">
         {shown.map((item) => <PortfolioCard key={item.id} item={item} />)}
       </div>
-      {shown.length === 0 && <p className="muted">No preview items in this category yet.</p>}
+      {shown.length === 0 && <p className="muted">No work in this category yet.</p>}
     </>
   );
 }

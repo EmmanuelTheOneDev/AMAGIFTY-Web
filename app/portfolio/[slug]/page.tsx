@@ -26,14 +26,16 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
     <>
       <PageHero
         eyebrow={item.categoryLabel}
-        title={item.title}
-        description="Local preview asset awaiting owner review and publication approval."
+        title={item.title.toUpperCase()}
+        description="A closer look at this moment."
         crumbs={[{ label: "Portfolio", href: "/portfolio" }, { label: item.title }]}
+        imageSrc={item.poster}
+        imageAlt={item.alt}
       />
-      <section className="section section-dark">
+      <section className="section" style={{ background: "var(--paper)" }}>
         <div className="container">
           <div className="stack-lg">
-            <div style={{ border: "1px solid var(--border-dark)", background: "#0d1018", aspectRatio: "16 / 9", maxHeight: "70vh" }}>
+            <div style={{ background: "#121318", aspectRatio: "16 / 9", maxHeight: "72vh", overflow: "hidden" }}>
               <video
                 src={item.src}
                 poster={item.poster}
@@ -48,21 +50,17 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             </div>
             <div className="grid-2">
               <div className="stack">
-                <h2 className="h3">About this preview</h2>
+                <p className="eyebrow">The moment</p>
+                <h2 className="h3" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>{item.title}</h2>
                 <p className="muted">{item.description}</p>
-                {item.location && <p className="small muted">Location from filename: {item.location}</p>}
-                <p className="small" style={{ color: "#9aa3b8" }}>
-                  Source: owner-supplied local video. Original filename info is kept in the portfolio inventory.
-                  Do not treat this as an approved public case study.
-                </p>
               </div>
               <div className="stack">
-                <Link href="/book-event" className="btn btn-primary" style={{ alignSelf: "flex-start" }}>
+                <Link href="/book-event" className="btn btn-primary magnetic" data-magnetic style={{ alignSelf: "flex-start" }}>
                   Book Similar Coverage
                 </Link>
                 {related.length > 0 && (
                   <div className="stack" style={{ marginTop: "1rem" }}>
-                    <p className="card-label">More in this category</p>
+                    <p className="card-label">More like this</p>
                     {related.map((r) => (
                       <Link key={r.id} href={`/portfolio/${r.slug}`} className="nav-link">{r.title}</Link>
                     ))}
