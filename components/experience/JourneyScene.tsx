@@ -7,9 +7,8 @@ import * as THREE from "three";
 function PathFollower({ progress, reduced }: { progress: number; reduced: boolean }) {
   const group = useRef<THREE.Group>(null);
   const bead = useRef<THREE.Mesh>(null);
-  const lineRef = useRef<THREE.Line>(null);
-  const trailRef = useRef<THREE.Line>(null);
   const progressRef = useRef(progress);
+  const smoothRef = useRef(0);
   useEffect(() => { progressRef.current = progress; }, [progress]);
 
   // Technique 11: CatmullRomCurve3 passing through authored 3D points associated with sections
@@ -29,13 +28,18 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
     );
   }, []);
 
-  const { fullGeom, points } = useMemo(() => {
+  const { points, fullLine } = useMemo(() => {
     const pts = curve.getPoints(220);
     const geom = new THREE.BufferGeometry().setFromPoints(pts);
-    return { fullGeom: geom, points: pts };
+    const full = new THREE.Line(
+      geom,
+      new THREE.LineBasicMaterial({ color: "#8a7a60", transparent: true, opacity: 0.22 })
+    );
+    return { points: pts, fullLine: full };
   }, [curve]);
 
-  const smoothRef = useRef(0);
+  const trailRef = useRef<THREE.Line | null>(null);
+
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const target = reduced ? 0.5 : Math.min(0.999, Math.max(0.001, progressRef.current));
@@ -43,7 +47,6 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
     smoothRef.current += (target - smoothRef.current) * (reduced ? 1 : 0.12);
     const p = Math.min(0.999, Math.max(0.001, smoothRef.current));
     const pt = curve.getPointAt(p);
-    const tangent = curve.getTangentAt(p);
 
     if (bead.current) {
       bead.current.position.copy(pt);
@@ -54,13 +57,19 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
       group.current.rotation.y = Math.sin(t * 0.08) * 0.08;
     }
 
-    // Update trail line to show path traveled so far
-    if (trailRef.current) {
-      const count = Math.max(2, Math.floor(p * (points.length - 1)));
-      const trailPts = points.slice(0, count);
-      trailRef.current.geometry.dispose();
-      trailRef.current.geometry = new THREE.BufferGeometry().setFromPoints(trailPts);
+    // Update trail line to show path traveled so far (lazily created once)
+    if (trailRef.current === null) {
+      const trail = new THREE.Line(
+        new THREE.BufferGeometry(),
+        new THREE.LineBasicMaterial({ color: "#e2b86a", transparent: true, opacity: 0.85 })
+      );
+      trailRef.current = trail;
+      group.current?.add(trail);
     }
+    const trailLine = trailRef.current;
+    const count = Math.max(2, Math.floor(p * (points.length - 1)));
+    trailLine.geometry.dispose();
+    trailLine.geometry = new THREE.BufferGeometry().setFromPoints(points.slice(0, count));
 
     // gentle camera drift
     state.camera.position.x = Math.sin(t * 0.1) * 0.15 + pt.x * 0.05;
@@ -70,18 +79,13 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
 
   return (
     <group ref={group}>
-      {/* full path (dim) */}
-      <primitive object={new THREE.Line(fullGeom, new THREE.LineBasicMaterial({ color: "#8a7a60", transparent: true, opacity: 0.22 }))} />
-      {/* traveled trail (brighter) */}
-      <line ref={trailRef as any}>
-        <bufferGeometry />
-        <lineBasicMaterial color="#e2b86a" transparent opacity={0.85} />
-      </line>
+      {/* full path (dim); trail is added imperatively in useFrame */}
+      <primitive object={fullLine} />
       {/* section anchor markers */}
       {[0, 0.22, 0.45, 0.7, 1].map((s, i) => {
-        const pt = curve.getPointAt(s === 1 ? 0.999 : s);
+        const markerPt = curve.getPointAt(s === 1 ? 0.999 : s);
         return (
-          <mesh key={i} position={pt}>
+          <mesh key={i} position={markerPt}>
             <sphereGeometry args={[0.035, 16, 16]} />
             <meshBasicMaterial color="#e9dcc2" transparent opacity={0.7} />
           </mesh>
@@ -93,15 +97,18 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
         <meshStandardMaterial color="#f0c46c" emissive="#dea04a" emissiveIntensity={1.2} metalness={0.3} roughness={0.25} />
       </mesh>
       <pointLight position={[0, 0, 0]} intensity={0.6} color="#f0c46c" distance={3} />
-      {/* small companion ring around bead */}
-      <mesh ref={lineRef as any} visible={false} />
     </group>
   );
 }
 
-export default function JourneyScene({ progress, reduced }: { progress: number; reduced: boolean }) {
+export default function JourneyScene({ progress, reduced, active = true, mobile = false }: { progress: number; reduced: boolean; active?: boolean; mobile?: boolean }) {
   return (
-    <Canvas dpr={[1, 1.5]} gl={{ antialias: true, alpha: true }} camera={{ position: [0, 0, 5.5], fov: 50 }}>
+    <Canvas
+      dpr={mobile ? [1, 1.25] : [1, 1.5]}
+      frameloop={active ? "always" : "never"}
+      gl={{ antialias: !mobile, alpha: true }}
+      camera={{ position: [0, 0, 5.5], fov: 50 }}
+    >
       <ambientLight intensity={0.7} />
       <directionalLight position={[3, 4, 3]} intensity={0.8} color="#fff3db" />
       <PathFollower progress={progress} reduced={reduced} />

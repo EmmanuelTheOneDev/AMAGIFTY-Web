@@ -5,23 +5,13 @@ import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { localPortfolio } from "@/lib/content";
-import { useFinePointer, usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
+import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
 import { Reveal } from "@/components/experience/Reveal";
 
 const ExperienceScene = dynamic(() => import("@/components/experience/ExperienceScene"), { ssr: false });
 const JourneyScene = dynamic(() => import("@/components/experience/JourneyScene"), { ssr: false });
 
 export default function ExperienceClient() {
-  const reduced = usePrefersReducedMotion();
-  const fine = useFinePointer();
-  const webgl = useWebGLSupport();
-  const [scrollP, setScrollP] = useState(0);
-  const [journeyP, setJourneyP] = useState(0);
-  const [activeAccordion, setActiveAccordion] = useState(0);
-  const [shuffleItems, setShuffleItems] = useState(() => localPortfolio.slice(0, 6));
-  const [shuffleAnnounce, setShuffleAnnounce] = useState("");
-  const [, setOrbitAngle] = useState(0);
-  const [orbitDragging, setOrbitDragging] = useState(false);
   const heroRef = useRef<HTMLDivElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
   const orbitRef = useRef<HTMLDivElement>(null);
@@ -29,6 +19,19 @@ export default function ExperienceClient() {
   const orbitAngleRef = useRef(0);
   const orbitRaf = useRef(0);
   const scrollAnchorRef = useRef<HTMLDivElement>(null);
+
+  const reduced = usePrefersReducedMotion();
+  const webgl = useWebGLSupport();
+  const mobile = useIsMobile();
+  const heroInView = useInView(heroRef);
+  const journeyInView = useInView(journeyRef);
+  const [scrollP, setScrollP] = useState(0);
+  const [journeyP, setJourneyP] = useState(0);
+  const [activeAccordion, setActiveAccordion] = useState(0);
+  const [shuffleItems, setShuffleItems] = useState(() => localPortfolio.slice(0, 6));
+  const [shuffleAnnounce, setShuffleAnnounce] = useState("");
+  const [, setOrbitAngle] = useState(0);
+  const [orbitDragging, setOrbitDragging] = useState(false);
 
   // Hero scroll progress (technique 1, 3, 12 driver)
   useEffect(() => {
@@ -57,65 +60,14 @@ export default function ExperienceClient() {
         anchor.style.opacity = String(0.55 + Math.sin(p * Math.PI) * 0.25);
       }
     };
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
   }, []);
 
-  // Magnetic buttons (technique 9) - local reinforcement
-  useEffect(() => {
-    if (!fine || reduced) return;
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-magnetic]"));
-    const handlers = els.map((el) => {
-      const move = (e: PointerEvent) => {
-        const r = el.getBoundingClientRect();
-        const dx = e.clientX - (r.left + r.width / 2);
-        const dy = e.clientY - (r.top + r.height / 2);
-        el.style.transform = `translate(${dx * 0.22}px, ${dy * 0.22}px)`;
-      };
-      const leave = () => { el.style.transform = ""; };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", leave);
-      return { el, move, leave };
-    });
-    return () => handlers.forEach(({el, move, leave}) => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); el.style.transform = ""; });
-  }, [fine, reduced]);
 
-  // Tilt cards (technique 9)
-  useEffect(() => {
-    if (!fine || reduced) return;
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-tilt]"));
-    const handlers = els.map((el) => {
-      const move = (e: PointerEvent) => {
-        const r = el.getBoundingClientRect();
-        const px = (e.clientX - r.left) / r.width - 0.5;
-        const py = (e.clientY - r.top) / r.height - 0.5;
-        el.style.transform = `perspective(900px) rotateY(${px * 10}deg) rotateX(${-py * 10}deg) translateY(-2px)`;
-      };
-      const leave = () => { el.style.transform = ""; };
-      el.addEventListener("pointermove", move);
-      el.addEventListener("pointerleave", leave);
-      return { el, move, leave };
-    });
-    return () => handlers.forEach(({el, move, leave}) => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); el.style.transform = ""; });
-  }, [fine, reduced]);
 
-  // Cursor spotlight (technique 9)
-  useEffect(() => {
-    if (!fine || reduced) return;
-    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-spotlight]"));
-    const handlers = els.map((el) => {
-      const move = (e: PointerEvent) => {
-        const r = el.getBoundingClientRect();
-        el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
-        el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
-      };
-      el.addEventListener("pointermove", move);
-      return { el, move };
-    });
-    return () => handlers.forEach(({el, move}) => el.removeEventListener("pointermove", move));
-  }, [fine, reduced]);
 
   // Drag-to-orbit wheel (technique 7) - per-frame updates, no React state per frame
   const orbitItems = [
@@ -217,7 +169,7 @@ export default function ExperienceClient() {
           ) : webgl === null ? (
             <div className="xp-fallback-hero" style={{background:"#1a1a1d"}} />
           ) : (
-            <ExperienceScene progress={scrollP} reduced={reduced} />
+            <ExperienceScene progress={scrollP} reduced={reduced} active={heroInView} mobile={mobile} />
           )}
         </div>
         <div className="xp-hero-scrim" />
@@ -342,7 +294,7 @@ export default function ExperienceClient() {
       <section className="xp-section xp-journey" id="journey" ref={journeyRef} aria-label="A connected story">
         <div className="xp-journey-sticky">
           <div className="xp-journey-canvas" aria-hidden="true">
-            {webgl ? <JourneyScene progress={journeyP} reduced={reduced} /> : (
+            {webgl ? <JourneyScene progress={journeyP} reduced={reduced} active={journeyInView} mobile={mobile} /> : (
               <div className="xp-journey-fallback"><div className="xp-journey-fallback-line" style={{["--p" as string]: journeyP} as React.CSSProperties} /></div>
             )}
           </div>
@@ -361,7 +313,7 @@ export default function ExperienceClient() {
               <Reveal rootMargin="-45% 0px -45% 0px" threshold={0} className="xp-journey-step">
                 <p className="xp-step-num">02</p>
                 <h3 className="h3">The celebration</h3>
-                <p className="muted">Movement, colour, sound. The moments you planned and the ones you didn't.</p>
+                <p className="muted">Movement, colour, sound. The moments you planned and the ones you did not.</p>
               </Reveal>
               <Reveal rootMargin="-45% 0px -45% 0px" threshold={0} className="xp-journey-step">
                 <p className="xp-step-num">03</p>
@@ -430,7 +382,7 @@ export default function ExperienceClient() {
             <h2 className="display" style={{fontFamily:"var(--font-display), serif", fontWeight:500, maxWidth:"10ch", fontSize:"clamp(2.4rem,6vw,4.6rem)"}}>
               Your moment is next.
             </h2>
-            <p className="lead" style={{marginTop:"1.25rem"}}>Tell us about the day you are planning. We'll bring the care, the craft, and the calm.</p>
+            <p className="lead" style={{marginTop:"1.25rem"}}>Tell us about the day you are planning. We will bring the care, the craft, and the calm.</p>
             <div style={{display:"flex", gap:"1rem", flexWrap:"wrap", marginTop:"2rem"}}>
               <Link href="/book-event" className="btn btn-primary magnetic" data-magnetic>Book an Event</Link>
               <Link href="/request-social-media-quote" className="btn btn-secondary magnetic" data-magnetic>Request a Quote</Link>

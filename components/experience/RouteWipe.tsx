@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
@@ -8,22 +8,23 @@ export function RouteWipe() {
   const pathname = usePathname();
   const reduced = usePrefersReducedMotion();
   const [active, setActive] = useState(false);
-  const [key, setKey] = useState(0);
 
   useEffect(() => {
     // Trigger a side-to-side wipe on route changes (including back/forward).
     if (reduced) return;
-    setKey((k) => k + 1);
-    setActive(true);
-    const t = window.setTimeout(() => setActive(false), 900);
-    return () => window.clearTimeout(t);
+    const start = window.setTimeout(() => setActive(true), 0);
+    const stop = window.setTimeout(() => setActive(false), 900);
+    return () => {
+      window.clearTimeout(start);
+      window.clearTimeout(stop);
+    };
   }, [pathname, reduced]);
 
   if (reduced) return null;
 
   return (
     <div
-      key={key}
+      key={pathname}
       className={`route-wipe ${active ? "route-wipe-active" : ""}`}
       aria-hidden="true"
     >

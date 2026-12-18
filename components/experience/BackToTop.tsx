@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useState } from "react";
 import { usePrefersReducedMotion } from "./useMediaPrefs";
@@ -9,9 +9,12 @@ export function BackToTop() {
 
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 700);
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   const scrollTop = () => {

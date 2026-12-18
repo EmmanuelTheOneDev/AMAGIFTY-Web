@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useRef } from "react";
@@ -43,9 +43,14 @@ function SceneObjects({ progress, reduced }: { progress: number; reduced: boolea
   );
 }
 
-export default function PageHeroScene({ progress, reduced }: { progress: number; reduced: boolean }) {
+export default function PageHeroScene({ progress, reduced, active = true, mobile = false }: { progress: number; reduced: boolean; active?: boolean; mobile?: boolean }) {
   return (
-    <Canvas dpr={[1, 1.35]} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} camera={{ position: [0, 0, 6.2], fov: 45 }}>
+    <Canvas
+      dpr={mobile ? [1, 1.2] : [1, 1.5]}
+      frameloop={active ? "always" : "never"}
+      gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
+      camera={{ position: [0, 0, 6.2], fov: 45 }}
+    >
       <ambientLight intensity={0.7} />
       <directionalLight position={[4, 4, 5]} intensity={1.1} color="#fff4da" />
       <pointLight position={[-3, -1, 3]} intensity={0.7} color="#9fb3d8" />

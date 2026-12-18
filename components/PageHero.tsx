@@ -1,9 +1,9 @@
-﻿"use client";
+"use client";
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
+import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
 
 const PageHeroScene = dynamic(() => import("@/components/experience/PageHeroScene"), { ssr: false });
 
@@ -24,10 +24,12 @@ export function PageHero({
   imageAlt?: string;
   align?: "left" | "center";
 }) {
+  const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const webgl = useWebGLSupport();
+  const mobile = useIsMobile();
+  const inView = useInView(ref);
   const [progress, setProgress] = useState(0);
-  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -37,9 +39,12 @@ export function PageHero({
       const p = Math.min(1, Math.max(0, -r.top / Math.max(r.height, 1)));
       setProgress(p);
     };
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+    };
   }, []);
 
   return (
@@ -57,7 +62,7 @@ export function PageHero({
         <div className="page-hero-gridlines" />
       </div>
       <div className="page-hero-canvas" aria-hidden="true">
-        {webgl ? <PageHeroScene progress={progress} reduced={reduced} /> : null}
+        {webgl ? <PageHeroScene progress={progress} reduced={reduced} active={inView} mobile={mobile} /> : null}
       </div>
 
       <div className="container page-hero-inner">

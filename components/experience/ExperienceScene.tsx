@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Image as DreiImage } from "@react-three/drei";
@@ -17,7 +17,7 @@ function ExplodedAssembly({ progress, reduced }: { progress: number; reduced: bo
   const group = useRef<THREE.Group>(null);
   const torus = useRef<THREE.Mesh>(null);
   const ring2 = useRef<THREE.Mesh>(null);
-  const mats = useRef<THREE.MeshStandardMaterial | null>(null);
+
 
   const pieces = useMemo<PieceDef[]>(
     () => [
@@ -60,7 +60,8 @@ function ExplodedAssembly({ progress, reduced }: { progress: number; reduced: bo
     const children = group.current?.children ?? [];
     let pi = 0;
     for (const child of children) {
-      if (!(child as any).userData?.piece) continue;
+      const userData = child.userData as { piece?: boolean } | undefined;
+      if (!userData?.piece) continue;
       const piece = pieces[pi++];
       if (!piece) continue;
       child.position.set(
@@ -110,11 +111,12 @@ function ExplodedAssembly({ progress, reduced }: { progress: number; reduced: bo
   );
 }
 
-export default function ExperienceScene({ progress, reduced }: { progress: number; reduced: boolean }) {
+export default function ExperienceScene({ progress, reduced, active = true, mobile = false }: { progress: number; reduced: boolean; active?: boolean; mobile?: boolean }) {
   return (
     <Canvas
-      dpr={[1, 1.75]}
-      gl={{ antialias: true, alpha: false, powerPreference: "high-performance" }}
+      dpr={mobile ? [1, 1.25] : [1, 1.75]}
+      frameloop={active ? "always" : "never"}
+      gl={{ antialias: !mobile, alpha: false, powerPreference: "high-performance" }}
       camera={{ position: [0, 0, 6.6], fov: 45 }}
     >
       <color attach="background" args={["#141518"]} />

@@ -1,7 +1,7 @@
-﻿"use client";
+"use client";
 
 import { Canvas, useFrame } from "@react-three/fiber";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 
 function HeroObjects({ progress, reduced }: { progress: number; reduced: boolean }) {
@@ -12,15 +12,25 @@ function HeroObjects({ progress, reduced }: { progress: number; reduced: boolean
   const pRef = useRef(progress);
   useEffect(() => { pRef.current = progress; }, [progress]);
 
-  const sparkPositions = useMemo(() => {
-    const arr = new Float32Array(90 * 3);
-    for (let i = 0; i < 90; i++) {
-      arr[i * 3] = (Math.random() - 0.5) * 9;
-      arr[i * 3 + 1] = (Math.random() - 0.5) * 5;
-      arr[i * 3 + 2] = (Math.random() - 0.5) * 4;
+  const sparkState = useState(() => new Float32Array(90 * 3));
+  const sparkPositions = sparkState[0];
+  const setSparkPositions = sparkState[1];
+  const sparkInitRef = useRef(false);
+  useEffect(() => {
+    if (sparkInitRef.current) return;
+    sparkInitRef.current = true;
+    const arr = new Float32Array(sparkPositions.length);
+    for (let i = 0; i < arr.length; i++) {
+      arr[i] = Math.random() - 0.5;
     }
-    return arr;
-  }, []);
+    // spread into the hero volume
+    for (let i = 0; i < 90; i++) {
+      arr[i * 3] *= 9;
+      arr[i * 3 + 1] *= 5;
+      arr[i * 3 + 2] *= 4;
+    }
+    setSparkPositions(arr);
+  }, [sparkPositions, setSparkPositions]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
@@ -73,9 +83,14 @@ function HeroObjects({ progress, reduced }: { progress: number; reduced: boolean
   );
 }
 
-export default function HeroScene({ progress, reduced }: { progress: number; reduced: boolean }) {
+export default function HeroScene({ progress, reduced, active = true, mobile = false }: { progress: number; reduced: boolean; active?: boolean; mobile?: boolean }) {
   return (
-    <Canvas dpr={[1, 1.5]} gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }} camera={{ position: [0, 0, 6.2], fov: 45 }}>
+    <Canvas
+      dpr={mobile ? [1, 1.25] : [1, 1.75]}
+      frameloop={active ? "always" : "never"}
+      gl={{ antialias: !mobile, alpha: true, powerPreference: "high-performance" }}
+      camera={{ position: [0, 0, 6.2], fov: 45 }}
+    >
       <ambientLight intensity={0.65} />
       <directionalLight position={[4, 4, 5]} intensity={1.2} color="#fff4da" />
       <pointLight position={[-4, -1, 3]} intensity={0.8} color="#9fb3d8" />

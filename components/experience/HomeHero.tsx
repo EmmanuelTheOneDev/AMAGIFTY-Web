@@ -1,18 +1,20 @@
-﻿"use client";
+"use client";
 
 import dynamic from "next/dynamic";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { usePrefersReducedMotion, useWebGLSupport } from "./useMediaPrefs";
+import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "./useMediaPrefs";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 export function HomeHero() {
+  const ref = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
   const webgl = useWebGLSupport();
+  const mobile = useIsMobile();
+  const inView = useInView(ref);
   const [progress, setProgress] = useState(0);
-  const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
     const onScroll = () => {
@@ -23,10 +25,11 @@ export function HomeHero() {
       const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
       setProgress(p);
     };
-    onScroll();
+    const raf = requestAnimationFrame(onScroll);
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
     return () => {
+      cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -54,7 +57,7 @@ export function HomeHero() {
       </div>
 
       <div className="home-hero-canvas" aria-hidden="true">
-        {webgl ? <HeroScene progress={progress} reduced={reduced} /> : null}
+        {webgl ? <HeroScene progress={progress} reduced={reduced} active={inView} mobile={mobile} /> : null}
       </div>
 
       <div className="container home-hero-content">

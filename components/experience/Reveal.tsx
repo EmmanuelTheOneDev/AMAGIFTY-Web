@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect, useRef, useState } from "react";
 
@@ -32,12 +32,12 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // rAF keeps these setState calls out of the synchronous effect body.
     if (reduced || typeof IntersectionObserver === "undefined") {
-      setVisible(true);
-      return;
+      const raf = requestAnimationFrame(() => setVisible(true));
+      return () => cancelAnimationFrame(raf);
     }
-    // Arm animation (adds will-reveal) then observe.
-    setArmed(true);
+    const armRaf = requestAnimationFrame(() => setArmed(true));
     const obs = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -52,7 +52,10 @@ export function Reveal({
       { root: null, rootMargin, threshold }
     );
     obs.observe(el);
-    return () => obs.disconnect();
+    return () => {
+      cancelAnimationFrame(armRaf);
+      obs.disconnect();
+    };
   }, [rootMargin, threshold, once]);
 
   return (

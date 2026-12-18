@@ -1,4 +1,4 @@
-﻿"use client";
+"use client";
 
 import { useEffect } from "react";
 import { useFinePointer, usePrefersReducedMotion } from "./useMediaPrefs";
@@ -13,8 +13,8 @@ export function GlobalEffects() {
 
     const bindMagnetic = () => {
       document.querySelectorAll<HTMLElement>("[data-magnetic]").forEach((el) => {
-        if ((el as any).__mag) return;
-        (el as any).__mag = true;
+        if ((el as HTMLElement & { __mag?: boolean }).__mag) return;
+        (el as HTMLElement & { __mag?: boolean }).__mag = true;
         const move = (e: PointerEvent) => {
           const r = el.getBoundingClientRect();
           const dx = e.clientX - (r.left + r.width / 2);
@@ -24,14 +24,14 @@ export function GlobalEffects() {
         const leave = () => { el.style.transform = ""; };
         el.addEventListener("pointermove", move);
         el.addEventListener("pointerleave", leave);
-        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); delete (el as any).__mag; });
+        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); delete (el as HTMLElement & { __mag?: boolean }).__mag; });
       });
     };
 
     const bindTilt = () => {
       document.querySelectorAll<HTMLElement>("[data-tilt]").forEach((el) => {
-        if ((el as any).__tilt) return;
-        (el as any).__tilt = true;
+        if ((el as HTMLElement & { __tilt?: boolean }).__tilt) return;
+        (el as HTMLElement & { __tilt?: boolean }).__tilt = true;
         const move = (e: PointerEvent) => {
           const r = el.getBoundingClientRect();
           const px = (e.clientX - r.left) / r.width - 0.5;
@@ -41,21 +41,21 @@ export function GlobalEffects() {
         const leave = () => { el.style.transform = ""; };
         el.addEventListener("pointermove", move);
         el.addEventListener("pointerleave", leave);
-        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); delete (el as any).__tilt; });
+        cleanups.push(() => { el.removeEventListener("pointermove", move); el.removeEventListener("pointerleave", leave); delete (el as HTMLElement & { __tilt?: boolean }).__tilt; });
       });
     };
 
     const bindSpotlight = () => {
       document.querySelectorAll<HTMLElement>("[data-spotlight]").forEach((el) => {
-        if ((el as any).__spot) return;
-        (el as any).__spot = true;
+        if ((el as HTMLElement & { __spot?: boolean }).__spot) return;
+        (el as HTMLElement & { __spot?: boolean }).__spot = true;
         const move = (e: PointerEvent) => {
           const r = el.getBoundingClientRect();
           el.style.setProperty("--spot-x", `${e.clientX - r.left}px`);
           el.style.setProperty("--spot-y", `${e.clientY - r.top}px`);
         };
         el.addEventListener("pointermove", move);
-        cleanups.push(() => { el.removeEventListener("pointermove", move); delete (el as any).__spot; });
+        cleanups.push(() => { el.removeEventListener("pointermove", move); delete (el as HTMLElement & { __spot?: boolean }).__spot; });
       });
     };
 
