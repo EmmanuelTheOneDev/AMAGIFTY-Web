@@ -1,10 +1,11 @@
-﻿import Image from "next/image";
-import { CTABand } from "@/components/CTABand";
+﻿import { CTABand } from "@/components/CTABand";
+import { CoverImage } from "@/components/CoverImage";
 import { PageHero } from "@/components/PageHero";
 
 export const metadata = {
-  title: "About | AMAGIFTY",
+  title: "About",
   description: "Learn about AMAGIFTY Visuals & Events and how we approach coverage and content.",
+  alternates: { canonical: "/about" },
 };
 
 export default function AboutPage() {
@@ -23,10 +24,10 @@ export default function AboutPage() {
         <div className="container about-layout">
           <div className="about-image-wrap">
             <div className="about-image-main">
-              <Image src="/media/portfolio/posters/P03-poster.jpg" alt="Event details captured by AMAGIFTY" fill sizes="(max-width: 900px) 100vw, 45vw" style={{ objectFit: "cover" }} />
+              <CoverImage src="/media/portfolio/posters/P03-poster.jpg" alt="Event details captured by AMAGIFTY" width={2160} height={3840} sizes="(max-width: 900px) 100vw, 45vw" />
             </div>
             <div className="about-image-inset">
-              <Image src="/media/portfolio/posters/L01-poster.jpg" alt="Celebration moment" fill sizes="220px" style={{ objectFit: "cover" }} />
+              <CoverImage src="/media/portfolio/posters/L01-poster.jpg" alt="Celebration moment" width={1080} height={1920} sizes="220px" />
             </div>
           </div>
           <div className="about-copy">
@@ -34,7 +35,7 @@ export default function AboutPage() {
             <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500, maxWidth: "14ch" }}>Real moments, carefully framed.</h2>
             <div className="prose">
               <p>
-                We cover the day as it unfolds , the people, the details and the energy that make
+                We cover the day as it unfolds, the people, the details and the energy that make
                 an event your own. The result is content you can revisit, share and keep.
               </p>
               <p>

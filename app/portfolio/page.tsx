@@ -4,8 +4,9 @@ import { PortfolioBrowser } from "@/components/PortfolioBrowser";
 import { localPortfolio } from "@/lib/content";
 
 export const metadata = {
-  title: "Our Work | AMAGIFTY",
+  title: "Our Work",
   description: "A look at AMAGIFTY event coverage and content creation.",
+  alternates: { canonical: "/portfolio" },
 };
 
 export default function PortfolioPage() {

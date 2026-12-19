@@ -1,6 +1,7 @@
 ﻿portfolio-work/
+docs/
 .git/
-.next/
 node_modules/
+.next/
 .vscode/
 *.log

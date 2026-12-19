@@ -1,10 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CTABand } from "@/components/CTABand";
+import { CoverImage } from "@/components/CoverImage";
 import { PortfolioCard } from "@/components/PortfolioCard";
 import { HomeHero } from "@/components/experience/HomeHero";
 import { Reveal } from "@/components/experience/Reveal";
 import { localPortfolio } from "@/lib/content";
+
+export const metadata = {
+  alternates: { canonical: "/" },
+};
 
 export default function HomePage() {
   const featured = localPortfolio.filter((p) => p.featured).slice(0, 3);
@@ -25,7 +29,7 @@ export default function HomePage() {
           <div className="grid-2">
             <Reveal as="article" className="service-card spotlight-card" rootMargin="-10% 0px -10% 0px" data-spotlight>
               <div className="service-card-media">
-                <Image src="/media/portfolio/posters/L12-poster.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
+                <CoverImage src="/media/portfolio/posters/L12-poster.jpg" alt="Event coverage moment by AMAGIFTY" width={888} height={1544} sizes="(max-width: 700px) 100vw, 50vw" />
               </div>
               <div className="service-card-overlay" />
               <div className="service-card-body">
@@ -43,7 +47,7 @@ export default function HomePage() {
 
             <Reveal as="article" className="service-card spotlight-card" rootMargin="-10% 0px -10% 0px" data-spotlight>
               <div className="service-card-media">
-                <Image src="/media/portfolio/posters/P03-poster.jpg" alt="" fill sizes="(max-width: 700px) 100vw, 50vw" />
+                <CoverImage src="/media/portfolio/posters/P03-poster.jpg" alt="Celebration detail captured by AMAGIFTY" width={2160} height={3840} sizes="(max-width: 700px) 100vw, 50vw" />
               </div>
               <div className="service-card-overlay" />
               <div className="service-card-body">

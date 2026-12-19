@@ -5,8 +5,9 @@ import { site } from "@/lib/site";
 import { buildWhatsAppUrl, defaultWhatsAppMessage } from "@/lib/whatsapp";
 
 export const metadata = {
-  title: "Contact | AMAGIFTY",
+  title: "Contact",
   description: "Contact AMAGIFTY Visuals & Events on WhatsApp or through social profiles.",
+  alternates: { canonical: "/contact" },
 };
 
 export default function ContactPage() {

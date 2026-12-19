@@ -3,8 +3,9 @@ import { EventEnquiryForm } from "@/components/EventEnquiryForm";
 import { PageHero } from "@/components/PageHero";
 
 export const metadata = {
-  title: "Book an Event | AMAGIFTY",
+  title: "Book an Event",
   description: "Tell AMAGIFTY about your event and continue the enquiry on WhatsApp.",
+  alternates: { canonical: "/book-event" },
 };
 
 export default function BookEventPage() {

@@ -1,88 +1,135 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { localPortfolio } from "@/lib/content";
+import { CoverImage } from "@/components/CoverImage";
 import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
 import { Reveal } from "@/components/experience/Reveal";
+import { smallPoster } from "@/lib/media";
 
 const ExperienceScene = dynamic(() => import("@/components/experience/ExperienceScene"), { ssr: false });
 const JourneyScene = dynamic(() => import("@/components/experience/JourneyScene"), { ssr: false });
+
+const initialShufflePool = [
+  { id: "s1", src: "/media/portfolio/posters/P01-poster.jpg", alt: "Proposal moment", href: "/portfolio/proposal-moment-01", label: "View Proposal Moment I" },
+  { id: "s2", src: "/media/portfolio/posters/P02-poster.jpg", alt: "Proposal celebration", href: "/portfolio/proposal-moment-02", label: "View Proposal Moment II" },
+  { id: "s3", src: "/media/portfolio/posters/L07-poster.jpg", alt: "Corporate event", href: "/portfolio/ofm-trade-fair-highlights", label: "View OFM Trade Fair Highlights" },
+  { id: "s4", src: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", alt: "Wedding celebration", href: "/portfolio", label: "Explore Wedding Work" },
+  { id: "s5", src: "https://images.unsplash.com/photo-1537633552985-df8429e8048b?auto=format&fit=crop&w=900&q=80", alt: "Couple moment", href: "/portfolio", label: "Explore Celebration Work" },
+  { id: "s6", src: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?auto=format&fit=crop&w=900&q=80", alt: "Wedding gathering", href: "/portfolio", label: "Explore Event Coverage" },
+];
+
+const orbitItems = [
+  { id: "o1", poster: "/media/portfolio/posters/P01-poster.jpg", alt: "Proposal moment", categoryLabel: "Proposal", title: "A quiet yes" },
+  { id: "o2", poster: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", alt: "Wedding celebration", categoryLabel: "Wedding", title: "The aisle moment" },
+  { id: "o3", poster: "/media/portfolio/posters/L07-poster.jpg", alt: "Corporate event", categoryLabel: "Corporate", title: "The room comes alive" },
+  { id: "o4", poster: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80", alt: "Wedding couple", categoryLabel: "Wedding", title: "Held close" },
+  { id: "o5", poster: "/media/portfolio/posters/P02-poster.jpg", alt: "Celebration detail", categoryLabel: "Celebration", title: "Details that linger" },
+  { id: "o6", poster: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80", alt: "Event joy", categoryLabel: "Celebration", title: "Joy, unfiltered" },
+];
+
+const accordionItems = [
+  { src: "/media/portfolio/posters/P03-poster.jpg", video: "/media/portfolio/previews/P03.mp4", mobileVideo: "/media/portfolio/previews/mobile/P03.mp4", label: "Proposal Details" },
+  { src: "/media/portfolio/posters/L10-poster.jpg", video: "/media/portfolio/previews/L10.mp4", mobileVideo: "/media/portfolio/previews/mobile/L10.mp4", label: "Traditional wedding" },
+  { src: "/media/portfolio/posters/L01-poster.jpg", video: "/media/portfolio/previews/L01.mp4", mobileVideo: "/media/portfolio/previews/mobile/L01.mp4", label: "Birthday celebration" },
+  { src: "/media/portfolio/posters/L13-poster.jpg", video: "/media/portfolio/previews/L13.mp4", mobileVideo: undefined, label: "Corporate gathering" },
+];
 
 export default function ExperienceClient() {
   const heroRef = useRef<HTMLDivElement>(null);
   const journeyRef = useRef<HTMLDivElement>(null);
   const orbitRef = useRef<HTMLDivElement>(null);
-  const orbitPointer = useRef<{id:number; x:number; startAngle:number} | null>(null);
+  const orbitPointer = useRef<{ id: number; x: number; startAngle: number } | null>(null);
   const orbitAngleRef = useRef(0);
   const orbitRaf = useRef(0);
   const scrollAnchorRef = useRef<HTMLDivElement>(null);
+  const accordionVideosRef = useRef<Array<HTMLVideoElement | null>>([]);
 
   const reduced = usePrefersReducedMotion();
   const webgl = useWebGLSupport();
   const mobile = useIsMobile();
   const heroInView = useInView(heroRef);
+  const orbitInView = useInView(orbitRef);
   const journeyInView = useInView(journeyRef);
   const [scrollP, setScrollP] = useState(0);
   const [journeyP, setJourneyP] = useState(0);
   const [activeAccordion, setActiveAccordion] = useState(0);
-  const [shuffleItems, setShuffleItems] = useState(() => localPortfolio.slice(0, 6));
+  const [shuffleItems, setShuffleItems] = useState(() => initialShufflePool);
   const [shuffleAnnounce, setShuffleAnnounce] = useState("");
-  const [, setOrbitAngle] = useState(0);
   const [orbitDragging, setOrbitDragging] = useState(false);
 
-  // Hero scroll progress (technique 1, 3, 12 driver)
+  // Hero & journey scroll progress (technique 1, 3, 12 driver)
   useEffect(() => {
+    let raf = 0;
     const onScroll = () => {
-      const hero = heroRef.current;
-      if (hero) {
-        const r = hero.getBoundingClientRect();
-        const total = r.height - window.innerHeight;
-        const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-        setScrollP(p);
-      }
-      const j = journeyRef.current;
-      if (j) {
-        const r = j.getBoundingClientRect();
-        const total = r.height - window.innerHeight;
-        const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
-        setJourneyP(p);
-      }
-      // scroll-linked visual anchor (technique 12) moves through sections as page scrolls
-      const anchor = scrollAnchorRef.current;
-      if (anchor) {
-        const doc = document.documentElement;
-        const max = doc.scrollHeight - window.innerHeight;
-        const p = max > 0 ? window.scrollY / max : 0;
-        anchor.style.transform = `translate3d(${Math.sin(p * Math.PI * 2) * 40}px, ${p * 140}px, 0) rotate(${p * 180}deg) scale(${0.9 + Math.sin(p * Math.PI) * 0.25})`;
-        anchor.style.opacity = String(0.55 + Math.sin(p * Math.PI) * 0.25);
-      }
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        const hero = heroRef.current;
+        if (hero) {
+          const r = hero.getBoundingClientRect();
+          const total = Math.max(r.height - window.innerHeight * 0.35, 1);
+          const p = Math.min(1, Math.max(0, -r.top / total));
+          setScrollP(p);
+        }
+        const j = journeyRef.current;
+        if (j) {
+          const r = j.getBoundingClientRect();
+          const total = r.height - window.innerHeight;
+          const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+          setJourneyP(p);
+        }
+        // scroll-linked visual anchor (technique 12) moves through sections as page scrolls
+        const anchor = scrollAnchorRef.current;
+        if (anchor) {
+          const doc = document.documentElement;
+          const max = doc.scrollHeight - window.innerHeight;
+          const p = max > 0 ? window.scrollY / max : 0;
+          anchor.style.transform = `translate3d(${Math.sin(p * Math.PI * 2) * 40}px, ${p * 140}px, 0) rotate(${p * 180}deg) scale(${0.9 + Math.sin(p * Math.PI) * 0.25})`;
+          anchor.style.opacity = String(0.55 + Math.sin(p * Math.PI) * 0.25);
+        }
+      });
     };
-    const raf = requestAnimationFrame(onScroll);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { cancelAnimationFrame(raf); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, []);
 
+  // Explicitly play active accordion video and pause inactive ones
+  useEffect(() => {
+    accordionVideosRef.current.forEach((video, idx) => {
+      if (!video) return;
+      if (!reduced && idx === activeAccordion) {
+        video.play().catch(() => {});
+      } else {
+        video.pause();
+      }
+    });
+  }, [activeAccordion, reduced]);
 
-
-
-  // Drag-to-orbit wheel (technique 7) - per-frame updates, no React state per frame
-  const orbitItems = [
-    { id: "o1", poster: "/media/portfolio/posters/P01-poster.jpg", alt: "Proposal moment", categoryLabel: "Proposal", title: "A quiet yes" },
-    { id: "o2", poster: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=900&q=80", alt: "Wedding celebration", categoryLabel: "Wedding", title: "The aisle moment" },
-    { id: "o3", poster: "/media/portfolio/posters/L07-poster.jpg", alt: "Corporate event", categoryLabel: "Corporate", title: "The room comes alive" },
-    { id: "o4", poster: "https://images.unsplash.com/photo-1465495976277-4387d4b0b4c6?auto=format&fit=crop&w=900&q=80", alt: "Wedding couple", categoryLabel: "Wedding", title: "Held close" },
-    { id: "o5", poster: "/media/portfolio/posters/P02-poster.jpg", alt: "Celebration detail", categoryLabel: "Celebration", title: "Details that linger" },
-    { id: "o6", poster: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=900&q=80", alt: "Event joy", categoryLabel: "Celebration", title: "Joy, unfiltered" },
-  ];
+  // Drag-to-orbit wheel (technique 7) - per-frame updates paused when off-screen, cached width
   useEffect(() => {
     const container = orbitRef.current;
-    if (!container) return;
+    if (!container || !orbitInView) return;
     const cards = Array.from(container.querySelectorAll<HTMLElement>("[data-orbit-item]"));
     const total = cards.length;
+    let width = container.clientWidth;
+
+    const ro = typeof ResizeObserver !== "undefined"
+      ? new ResizeObserver((entries) => {
+          for (const entry of entries) {
+            width = entry.contentRect.width;
+          }
+        })
+      : null;
+    ro?.observe(container);
+
     let last = performance.now();
     const render = (now: number) => {
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -90,13 +137,11 @@ export default function ExperienceClient() {
       if (!orbitPointer.current && !reduced) {
         orbitAngleRef.current += dt * 0.28; // slow auto-roll
       }
-      const rect = container.getBoundingClientRect();
-      const radius = Math.min(rect.width * 0.38, 320);
+      const radius = Math.min(width * 0.38, 320);
       const depth = 220;
       const a = orbitAngleRef.current;
       cards.forEach((card, i) => {
         const angle = a + (i / total) * Math.PI * 2;
-        // sin/cos for x/y/z placement
         const x = Math.sin(angle) * radius;
         const z = Math.cos(angle) * depth;
         const y = Math.sin(angle * 0.7) * 18;
@@ -104,7 +149,6 @@ export default function ExperienceClient() {
         const rotY = (angle * 180) / Math.PI;
         const opacity = 0.35 + ((z + depth) / (depth * 2)) * 0.65;
         const zIndex = Math.round(z + depth);
-        // composed single matrix3d/transform per item
         card.style.transform = `translate3d(calc(-50% + ${x}px), calc(-50% + ${y}px), ${z}px) rotateY(${rotY * 0.12}deg) scale(${scale})`;
         card.style.opacity = String(opacity);
         card.style.zIndex = String(zIndex);
@@ -113,8 +157,11 @@ export default function ExperienceClient() {
       orbitRaf.current = requestAnimationFrame(render);
     };
     orbitRaf.current = requestAnimationFrame(render);
-    return () => cancelAnimationFrame(orbitRaf.current);
-  }, [orbitItems.length, reduced]);
+    return () => {
+      cancelAnimationFrame(orbitRaf.current);
+      ro?.disconnect();
+    };
+  }, [orbitInView, reduced]);
 
   const onOrbitPointerDown = (e: React.PointerEvent) => {
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
@@ -124,16 +171,17 @@ export default function ExperienceClient() {
   const onOrbitPointerMove = (e: React.PointerEvent) => {
     if (!orbitPointer.current || orbitPointer.current.id !== e.pointerId) return;
     const dx = e.clientX - orbitPointer.current.x;
-    // convert drag distance to radians
     const radians = (dx / 320) * Math.PI;
     orbitAngleRef.current = orbitPointer.current.startAngle + radians;
   };
   const onOrbitPointerUp = (e: React.PointerEvent) => {
-    if (orbitPointer.current?.id === e.pointerId) { orbitPointer.current = null; setOrbitDragging(false); setOrbitAngle(orbitAngleRef.current); }
+    if (orbitPointer.current?.id === e.pointerId) {
+      orbitPointer.current = null;
+      setOrbitDragging(false);
+    }
   };
   const rotateOrbit = (dir: number) => {
     orbitAngleRef.current += dir * (Math.PI / 3);
-    setOrbitAngle(orbitAngleRef.current);
   };
 
   // Shuffle grid (technique 8)
@@ -150,13 +198,6 @@ export default function ExperienceClient() {
     window.setTimeout(() => setShuffleAnnounce(""), 1200);
   };
 
-  const accordionItems = [
-    { src: "/media/portfolio/posters/P03-poster.jpg", video: "/media/portfolio/previews/P03.mp4", label: "Proposal Details" },
-    { src: "/media/portfolio/posters/L10-poster.jpg", video: "/media/portfolio/previews/L10.mp4", label: "Traditional wedding" },
-    { src: "/media/portfolio/posters/L01-poster.jpg", video: "/media/portfolio/previews/L01.mp4", label: "Birthday celebration" },
-    { src: "/media/portfolio/posters/L13-poster.jpg", video: "/media/portfolio/previews/L13.mp4", label: "Corporate gathering" },
-  ];
-
   return (
     <div className="xp-page">
       {/* ===== 1. HERO / EXPLODED VIEW + TORUS (techniques 1,10,12) ===== */}
@@ -164,18 +205,18 @@ export default function ExperienceClient() {
         <div className="xp-hero-canvas" aria-hidden="true">
           {webgl === false ? (
             <div className="xp-fallback-hero">
-              <Image src="/media/portfolio/posters/L12-poster.jpg" alt="" fill priority sizes="100vw" style={{objectFit:"cover"}} />
+              <CoverImage src="/media/portfolio/posters/L12-poster.jpg" alt="AMAGIFTY event moment" width={888} height={1544} priority sizes="100vw" />
             </div>
           ) : webgl === null ? (
-            <div className="xp-fallback-hero" style={{background:"#1a1a1d"}} />
+            <div className="xp-fallback-hero" style={{ background: "#1a1a1d" }} />
           ) : (
             <ExperienceScene progress={scrollP} reduced={reduced} active={heroInView} mobile={mobile} />
           )}
         </div>
         <div className="xp-hero-scrim" />
         <div className="container xp-hero-content">
-          <h1 className="display" style={{fontFamily:"var(--font-display), serif", fontWeight:500, maxWidth:"11ch"}}>
-            Moments, held in dimension.
+          <h1 className="display" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500, maxWidth: "11ch" }}>
+            MOMENTS, HELD IN DIMENSION.
           </h1>
           <p className="lead">
             A closer look at how AMAGIFTY frames celebrations, the movement, the detail, the feeling that stays.
@@ -197,7 +238,7 @@ export default function ExperienceClient() {
         <div className="container">
           <Reveal className="xp-section-head" rootMargin="-15% 0px -15% 0px">
             <p className="eyebrow">Moments in focus</p>
-            <h2 className="h2" style={{fontFamily:"var(--font-display), serif", fontWeight:500}}>Every frame has a pulse.</h2>
+            <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>Every frame has a pulse.</h2>
             <p className="lead">Select a moment. Each one opens a different kind of celebration.</p>
           </Reveal>
 
@@ -216,16 +257,20 @@ export default function ExperienceClient() {
                   aria-label={`Show ${item.label}`}
                 >
                   <div className="xp-accordion-media">
-                    <Image src={item.src} alt={item.label} fill sizes="(max-width: 800px) 100vw, 60vw" style={{objectFit:"cover"}} />
+                    <CoverImage src={item.src} alt={item.label} width={2160} height={3840} sizes="(max-width: 800px) 100vw, 60vw" />
                     <video
+                      ref={(el) => {
+                        accordionVideosRef.current[i] = el;
+                      }}
                       className="xp-accordion-video"
-                      src={item.video}
-                      poster={item.src}
+                      src={mobile && item.mobileVideo ? item.mobileVideo : item.video}
+                      poster={smallPoster(item.src)}
+                      width={406}
+                      height={720}
                       muted
                       loop
                       playsInline
-                      autoPlay={!reduced && active}
-                      preload="metadata"
+                      preload={active ? "metadata" : "none"}
                       aria-hidden="true"
                     />
                   </div>
@@ -248,7 +293,7 @@ export default function ExperienceClient() {
         <div className="container">
           <Reveal className="xp-section-head" rootMargin="-15% 0px -15% 0px">
             <p className="eyebrow">Around the celebration</p>
-            <h2 className="h2" style={{fontFamily:"var(--font-display), serif", fontWeight:500}}>Turn the story.</h2>
+            <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>Turn the story.</h2>
             <p className="lead">A living circle of moments, always in motion. Reach in and turn it your way.</p>
           </Reveal>
 
@@ -272,7 +317,7 @@ export default function ExperienceClient() {
               {orbitItems.map((item) => (
                 <article className="xp-orbit-card" key={item.id} data-orbit-item>
                   <div className="xp-orbit-card-media">
-                    <Image src={item.poster || "/media/portfolio/posters/P03-poster.jpg"} alt={item.alt} fill sizes="280px" style={{objectFit:"cover"}} />
+                    <CoverImage src={item.poster} alt={item.alt} width={1080} height={1920} sizes="280px" />
                   </div>
                   <div className="xp-orbit-card-body">
                     <p className="xp-orbit-card-cat">{item.categoryLabel}</p>
@@ -286,7 +331,6 @@ export default function ExperienceClient() {
               <span className="xp-orbit-center-label">AMAGIFTY</span>
             </div>
           </div>
-
         </div>
       </section>
 
@@ -295,14 +339,14 @@ export default function ExperienceClient() {
         <div className="xp-journey-sticky">
           <div className="xp-journey-canvas" aria-hidden="true">
             {webgl ? <JourneyScene progress={journeyP} reduced={reduced} active={journeyInView} mobile={mobile} /> : (
-              <div className="xp-journey-fallback"><div className="xp-journey-fallback-line" style={{["--p" as string]: journeyP} as React.CSSProperties} /></div>
+              <div className="xp-journey-fallback"><div className="xp-journey-fallback-line" style={{ ["--p" as string]: journeyP } as React.CSSProperties} /></div>
             )}
           </div>
           <div className="container xp-journey-overlay">
             <div className="xp-journey-copy">
               <Reveal rootMargin="-45% 0px -45% 0px" threshold={0} className="xp-journey-step">
                 <p className="eyebrow">A connected story</p>
-                <h2 className="h2" style={{fontFamily:"var(--font-display), serif", fontWeight:500}}>One thread, many moments.</h2>
+                <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>One thread, many moments.</h2>
                 <p className="lead">From preparation to the final dance, the day moves as one story.</p>
               </Reveal>
               <Reveal rootMargin="-45% 0px -45% 0px" threshold={0} className="xp-journey-step">
@@ -329,13 +373,18 @@ export default function ExperienceClient() {
       <section className="xp-section xp-grid-section section-soft" id="collection" aria-label="Explore the collection">
         <div className="container">
           <div className="section-head-row">
-            <Reveal className="section-head" style={{marginBottom:0}} rootMargin="-15% 0px -15% 0px">
+            <Reveal className="section-head" style={{ marginBottom: 0 }} rootMargin="-15% 0px -15% 0px">
               <p className="eyebrow">Explore the collection</p>
-              <h2 className="h2" style={{fontFamily:"var(--font-display), serif", fontWeight:500}}>A different order, a different mood.</h2>
+              <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>A different order, a different mood.</h2>
               <p className="lead">Shuffle the work. Every arrangement reveals new connections.</p>
             </Reveal>
-            <button type="button" className="btn btn-secondary magnetic" data-magnetic onClick={shuffle} aria-label="Shuffle portfolio order">
-              Shuffle the work
+            <button type="button" className="shuffle-btn magnetic" data-magnetic onClick={shuffle}>
+              <span className="shuffle-btn-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5">
+                  <path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
+                </svg>
+              </span>
+              <span>Shuffle the work</span>
             </button>
           </div>
           <p className="sr-only" aria-live="polite">{shuffleAnnounce}</p>
@@ -343,8 +392,8 @@ export default function ExperienceClient() {
           <div className="xp-shuffle-grid">
             {shuffleItems.map((item) => (
               <Reveal key={item.id} as="article" className="xp-grid-card tilt-card spotlight-card" rootMargin="-10% 0px -10% 0px" data-tilt data-spotlight>
-                <Link href={`/portfolio/${item.slug}`} className="xp-grid-card-media" aria-label={item.title}>
-                  <Image src={item.poster || "/media/portfolio/posters/P03-poster.jpg"} alt={item.alt} fill sizes="(max-width:700px) 100vw, 33vw" style={{objectFit:"cover"}} />
+                <Link href={item.href} className="xp-grid-card-media" aria-label={item.label}>
+                  <CoverImage src={item.src} alt={item.alt} width={1080} height={1920} sizes="(max-width:700px) 100vw, 33vw" />
                 </Link>
               </Reveal>
             ))}
@@ -357,19 +406,19 @@ export default function ExperienceClient() {
         <div className="container xp-transition-inner">
           <Reveal rootMargin="-15% 0px -15% 0px">
             <p className="eyebrow">Move to the next story</p>
-            <h2 className="h2" style={{fontFamily:"var(--font-display), serif", fontWeight:500, maxWidth:"14ch"}}>
+            <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500, maxWidth: "14ch" }}>
               See how it comes together.
             </h2>
-            <p className="lead" style={{marginTop:"1rem"}}>
+            <p className="lead" style={{ marginTop: "1rem" }}>
               Step into the portfolio or explore a service. The route transition carries you there.
             </p>
-            <div style={{display:"flex", gap:"1rem", flexWrap:"wrap", marginTop:"2rem"}}>
+            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "2rem" }}>
               <Link href="/portfolio" className="btn btn-primary magnetic" data-magnetic>Open the Portfolio</Link>
               <Link href="/event-coverage" className="btn btn-secondary magnetic" data-magnetic>Event Coverage</Link>
             </div>
           </Reveal>
           <Reveal className="xp-transition-visual" rootMargin="-10% 0px -10% 0px">
-            <StorySlides />
+            <StorySlides reduced={reduced} />
           </Reveal>
         </div>
       </section>
@@ -379,11 +428,11 @@ export default function ExperienceClient() {
         <div className="container xp-final-inner">
           <Reveal rootMargin="-10% 0px -10% 0px">
             <p className="eyebrow">Make it happen</p>
-            <h2 className="display" style={{fontFamily:"var(--font-display), serif", fontWeight:500, maxWidth:"10ch", fontSize:"clamp(2.4rem,6vw,4.6rem)"}}>
+            <h2 className="display" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500, maxWidth: "10ch", fontSize: "clamp(2.4rem,6vw,4.6rem)" }}>
               Your moment is next.
             </h2>
-            <p className="lead" style={{marginTop:"1.25rem"}}>Tell us about the day you are planning. We will bring the care, the craft, and the calm.</p>
-            <div style={{display:"flex", gap:"1rem", flexWrap:"wrap", marginTop:"2rem"}}>
+            <p className="lead" style={{ marginTop: "1.25rem" }}>Tell us about the day you are planning. We will bring the care, the craft, and the calm.</p>
+            <div style={{ display: "flex", gap: "1rem", flexWrap: "wrap", marginTop: "2rem" }}>
               <Link href="/book-event" className="btn btn-primary magnetic" data-magnetic>Book an Event</Link>
               <Link href="/request-social-media-quote" className="btn btn-secondary magnetic" data-magnetic>Request a Quote</Link>
             </div>
@@ -395,7 +444,7 @@ export default function ExperienceClient() {
 }
 
 /* Slide transition (Move to the next story) */
-function StorySlides() {
+function StorySlides({ reduced }: { reduced: boolean }) {
   const slides = [
     "/media/portfolio/posters/P01-poster.jpg",
     "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
@@ -404,14 +453,26 @@ function StorySlides() {
   ];
   const [index, setIndex] = useState(0);
   useEffect(() => {
+    if (reduced) return;
     const id = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 2600);
     return () => window.clearInterval(id);
-  }, [slides.length]);
+  }, [reduced, slides.length]);
+
+  if (reduced) {
+    return (
+      <div className="xp-story-slides" aria-hidden="true">
+        <div className="xp-story-slide is-active">
+          <CoverImage src={slides[0]} alt="Celebration moment" width={1080} height={1920} sizes="(max-width: 900px) 100vw, 40vw" />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="xp-story-slides" aria-hidden="true">
       {slides.map((src, i) => (
         <div key={src} className={`xp-story-slide ${i === index ? "is-active" : ""}`}>
-          <Image src={src} alt="" fill sizes="(max-width: 900px) 100vw, 40vw" style={{ objectFit: "cover" }} />
+          <CoverImage src={src} alt="Celebration moment" width={1080} height={1920} sizes="(max-width: 900px) 100vw, 40vw" />
         </div>
       ))}
     </div>
@@ -430,13 +491,11 @@ function ParallaxStrip({ reduced }: { reduced: boolean }) {
     const update = () => {
       const r = el.getBoundingClientRect();
       const vh = window.innerHeight;
-      // progress 0..1 as strip passes through viewport
       const p = (vh - r.top) / (vh + r.height);
       layers.forEach((layer) => {
         const speed = parseFloat(layer.dataset.speed || "0");
         const y = (p - 0.5) * speed * 180;
         const blurMax = parseFloat(layer.dataset.blurmax || "0");
-        // blur-to-focus: blur reduces near center (p~0.5)
         const dist = Math.abs(p - 0.5);
         const blur = blurMax * dist * 2;
         layer.style.transform = `translate3d(0, ${y}px, 0)`;
@@ -448,28 +507,30 @@ function ParallaxStrip({ reduced }: { reduced: boolean }) {
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); if (raf) cancelAnimationFrame(raf); };
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
   }, [reduced]);
 
   return (
     <div className="xp-parallax" ref={ref} aria-label="Layered event moments">
       <div className="xp-parallax-inner">
         <div className="xp-parallax-layer xp-parallax-a" data-speed="0.25" data-blurmax="0">
-          <Image src="/media/portfolio/posters/P01-poster.jpg" alt="Event moment" fill sizes="40vw" style={{objectFit:"cover"}} />
+          <CoverImage src="/media/portfolio/posters/P01-poster.jpg" alt="Event moment" width={1080} height={1920} sizes="40vw" />
         </div>
         <div className="xp-parallax-layer xp-parallax-b" data-speed="-0.45" data-blurmax="6">
-          <Image src="/media/portfolio/posters/P02-poster.jpg" alt="Celebration detail" fill sizes="30vw" style={{objectFit:"cover"}} />
+          <CoverImage src="/media/portfolio/posters/P02-poster.jpg" alt="Celebration detail" width={1080} height={1920} sizes="30vw" />
         </div>
         <div className="xp-parallax-layer xp-parallax-c" data-speed="0.7" data-blurmax="0">
-          <Image src="/media/portfolio/posters/L10-poster.jpg" alt="Event atmosphere" fill sizes="28vw" style={{objectFit:"cover"}} />
+          <CoverImage src="/media/portfolio/posters/L10-poster.jpg" alt="Event atmosphere" width={1080} height={1920} sizes="28vw" />
         </div>
         <div className="xp-parallax-copy">
           <p className="xp-parallax-kicker">Depth in every detail</p>
-          <p className="xp-parallax-text">Layers move at their own pace , like memories do.</p>
+          <p className="xp-parallax-text">Layers move at their own pace, like memories do.</p>
         </div>
       </div>
     </div>
   );
 }
-
-

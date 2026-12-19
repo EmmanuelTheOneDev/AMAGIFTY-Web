@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CoverImage } from "@/components/CoverImage";
 import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "@/components/experience/useMediaPrefs";
 
 const PageHeroScene = dynamic(() => import("@/components/experience/PageHeroScene"), { ssr: false });
@@ -32,18 +33,26 @@ export function PageHero({
   const [progress, setProgress] = useState(0);
 
   useEffect(() => {
+    let raf = 0;
     const onScroll = () => {
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const p = Math.min(1, Math.max(0, -r.top / Math.max(r.height, 1)));
-      setProgress(p);
+      if (raf) return;
+      raf = window.requestAnimationFrame(() => {
+        raf = 0;
+        const el = ref.current;
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const total = Math.max(r.height - window.innerHeight * 0.35, 1);
+        const p = Math.min(1, Math.max(0, -r.top / total));
+        setProgress(p);
+      });
     };
-    const raf = requestAnimationFrame(onScroll);
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      cancelAnimationFrame(raf);
+      if (raf) window.cancelAnimationFrame(raf);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
   }, []);
 
@@ -52,8 +61,7 @@ export function PageHero({
       <div className="page-hero-bg" aria-hidden="true">
         {imageSrc ? (
           <div className="page-hero-bg-image" style={reduced ? undefined : { transform: `translate3d(0, ${progress * 60}px, 0) scale(${1.06 + progress * 0.04})` }}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={imageSrc} alt={imageAlt} />
+            <CoverImage src={imageSrc} alt={imageAlt} width={1600} height={900} priority sizes="100vw" />
           </div>
         ) : (
           <div className="page-hero-bg-fallback" />
@@ -84,4 +92,3 @@ export function PageHero({
     </section>
   );
 }
-

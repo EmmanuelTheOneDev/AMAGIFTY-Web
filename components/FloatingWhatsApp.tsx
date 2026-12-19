@@ -1,11 +1,15 @@
+"use client";
+
+import { useOverlayBlocked } from "@/components/experience/useOverlayBlocked";
 import { buildWhatsAppUrl, defaultWhatsAppMessage } from "@/lib/whatsapp";
 
 export function FloatingWhatsApp() {
   const href = buildWhatsAppUrl(defaultWhatsAppMessage());
+  const blocked = useOverlayBlocked(".site-footer");
   return (
     <a
       href={href}
-      className="floating-whatsapp"
+      className={`floating-whatsapp ${blocked ? "floating-whatsapp-hidden" : ""}`}
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"

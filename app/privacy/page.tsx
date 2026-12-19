@@ -1,8 +1,9 @@
 ﻿import { PageHero } from "@/components/PageHero";
 
 export const metadata = {
-  title: "Privacy | AMAGIFTY",
+  title: "Privacy",
   description: "How this website handles enquiry details.",
+  alternates: { canonical: "/privacy" },
 };
 
 export default function PrivacyPage() {
@@ -14,7 +15,7 @@ export default function PrivacyPage() {
         description="This website is built around a simple principle: your enquiry details stay in your hands."
         crumbs={[{ label: "Privacy" }]}
         imageSrc="/media/portfolio/posters/P02-poster.jpg"
-        imageAlt=""
+        imageAlt="Event atmosphere"
       />
       <section className="section" style={{ background: "var(--paper)" }}>
         <div className="container">

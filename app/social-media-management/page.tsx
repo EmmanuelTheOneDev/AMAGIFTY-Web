@@ -1,11 +1,12 @@
-import Image from "next/image";
+import { CoverImage } from "@/components/CoverImage";
 import { CTABand } from "@/components/CTABand";
 import { PageHero } from "@/components/PageHero";
 import { socialPlatforms } from "@/lib/content";
 
 export const metadata = {
-  title: "Social Media Management | AMAGIFTY",
+  title: "Social Media Management",
   description: "Flexible social media management across Instagram, TikTok, Facebook and X.",
+  alternates: { canonical: "/social-media-management" },
 };
 
 const steps = [
@@ -42,7 +43,7 @@ export default function SocialMediaPage() {
               </div>
             </div>
             <div style={{ position: "relative", minHeight: "26rem", overflow: "hidden", background: "#1a1a1d" }}>
-              <Image src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80" alt="Creative social media workspace" fill sizes="(max-width: 700px) 100vw, 50vw" style={{ objectFit: "cover" }} />
+              <CoverImage src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=1200&q=80" alt="Creative social media workspace" width={1200} height={800} sizes="(max-width: 700px) 100vw, 50vw" />
             </div>
           </div>
         </div>

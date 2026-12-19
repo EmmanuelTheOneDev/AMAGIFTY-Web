@@ -20,15 +20,26 @@ export function EventEnquiryForm() {
   const message = eventEnquiryMessage({ ...form, addOns: selectedAddOns.join(", ") });
   const href = buildWhatsAppUrl(message);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
+  function validate() {
     if (!form.name.trim() || !form.phone.trim() || !form.eventType || !form.eventDate.trim() || !form.location.trim()) {
       setError("Please complete your name, phone/WhatsApp, event type, date, and location.");
       setReview(false);
-      return;
+      return false;
     }
     setError("");
+    return true;
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!validate()) return;
     setReview(true);
+  }
+
+  function handleWhatsAppClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!validate()) {
+      e.preventDefault();
+    }
   }
 
   return (
@@ -59,7 +70,7 @@ export function EventEnquiryForm() {
         </div>
         <div className="field">
           <label htmlFor="ev-hours">Approximate coverage hours</label>
-          <input id="ev-hours" className="input" value={form.coverageHours} onChange={(e) => update("coverageHours", e.target.value)} placeholder="e.g. 10amâ€“8pm" />
+          <input id="ev-hours" className="input" value={form.coverageHours} onChange={(e) => update("coverageHours", e.target.value)} placeholder="e.g. 10am–8pm" />
         </div>
         <div className="field field-full">
           <label htmlFor="ev-location">Event location *</label>
@@ -106,19 +117,19 @@ export function EventEnquiryForm() {
       {review && (
         <div className="notice" style={{ marginTop: "1.5rem" }}>
           <p className="card-label">Review your enquiry</p>
-          <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit", fontSize: "0.88rem", color: "#e6ecf9", margin: 0 }}>{message}</pre>
+          <pre className="form-review">{message}</pre>
         </div>
       )}
 
       <div className="form-actions">
         <button type="submit" className="btn btn-secondary">Review enquiry</button>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={() => setError("")}>
+        <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={handleWhatsAppClick}>
           Continue to WhatsApp
         </a>
       </div>
       <p className="form-note">
         Your details are used only to prepare a WhatsApp message. Nothing is submitted to a server.
-        Opening WhatsApp does not confirm a booking . you review and send the message yourself.
+        Opening WhatsApp does not confirm a booking. You review and send the message yourself.
       </p>
     </form>
   );

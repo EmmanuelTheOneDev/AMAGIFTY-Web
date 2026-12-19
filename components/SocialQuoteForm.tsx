@@ -34,15 +34,26 @@ export function SocialQuoteForm() {
   const message = socialQuoteMessage(prepared);
   const href = buildWhatsAppUrl(message);
 
-  function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!form.name.trim() || !form.phone.trim() || platforms.length === 0) {
-      setError("Please complete your name, phone/WhatsApp, and select at least one platform.");
+  function validate() {
+    if (!form.name.trim() || !form.phone.trim() || !form.clientType || platforms.length === 0) {
+      setError("Please complete your name, phone/WhatsApp, who you are enquiring as, and select at least one platform.");
       setReview(false);
-      return;
+      return false;
     }
     setError("");
+    return true;
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (!validate()) return;
     setReview(true);
+  }
+
+  function handleWhatsAppClick(e: React.MouseEvent<HTMLAnchorElement>) {
+    if (!validate()) {
+      e.preventDefault();
+    }
   }
 
   return (
@@ -146,13 +157,13 @@ export function SocialQuoteForm() {
       {review && (
         <div className="notice" style={{ marginTop: "1.5rem" }}>
           <p className="card-label">Review your enquiry</p>
-          <pre style={{ whiteSpace: "pre-wrap", wordBreak: "break-word", fontFamily: "inherit", fontSize: "0.88rem", color: "#e6ecf9", margin: 0 }}>{message}</pre>
+          <pre className="form-review">{message}</pre>
         </div>
       )}
 
       <div className="form-actions">
         <button type="submit" className="btn btn-secondary">Review enquiry</button>
-        <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+        <a href={href} target="_blank" rel="noopener noreferrer" className="btn btn-primary" onClick={handleWhatsAppClick}>
           Send Enquiry on WhatsApp
         </a>
       </div>

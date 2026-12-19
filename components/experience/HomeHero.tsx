@@ -1,9 +1,9 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { CoverImage } from "@/components/CoverImage";
 import { useInView, useIsMobile, usePrefersReducedMotion, useWebGLSupport } from "./useMediaPrefs";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
@@ -21,8 +21,7 @@ export function HomeHero() {
       const el = ref.current;
       if (!el) return;
       const r = el.getBoundingClientRect();
-      const total = r.height - window.innerHeight;
-      const p = total > 0 ? Math.min(1, Math.max(0, -r.top / total)) : 0;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(r.height, 1)));
       setProgress(p);
     };
     const raf = requestAnimationFrame(onScroll);
@@ -50,7 +49,7 @@ export function HomeHero() {
             className={l.className}
             style={reduced ? undefined : { transform: `translate3d(0, ${progress * l.speed * 120}px, 0) scale(${1.04 + progress * 0.02})` }}
           >
-            <Image src={l.src} alt={l.alt} fill priority sizes="60vw" style={{ objectFit: "cover" }} />
+            <CoverImage src={l.src} alt={l.alt} width={1080} height={1920} priority sizes="60vw" />
           </div>
         ))}
         <div className="home-hero-bg-scrim" />
@@ -66,19 +65,19 @@ export function HomeHero() {
           <span>AMAGIFTY VISUALS &amp; EVENTS</span>
         </p>
 
-        <h1 className="home-hero-title">
+        <h1 className="home-hero-title" aria-label="Moments worth keeping.">
           <span className="home-hero-line">
             <span className="home-hero-word" style={{ animationDelay: "0.05s" }}>MOMENTS</span>
-          </span>
+          </span>{" "}
           <span className="home-hero-line">
-            <span className="home-hero-word home-hero-word-outline" style={{ animationDelay: "0.18s" }}>WORTH</span>
+            <span className="home-hero-word home-hero-word-outline" style={{ animationDelay: "0.18s" }}>WORTH</span>{" "}
             <span className="home-hero-word" style={{ animationDelay: "0.28s" }}>KEEPING.</span>
           </span>
         </h1>
 
         <div className="home-hero-bottom">
           <p className="home-hero-lead">
-            Event coverage, content creation and social media management , built around the feeling of the day and the story after it.
+            Event coverage, content creation and social media management, built around the feeling of the day and the story after it.
           </p>
           <div className="home-hero-actions">
             <Link href="/book-event" className="btn btn-primary magnetic" data-magnetic>Book an Event</Link>

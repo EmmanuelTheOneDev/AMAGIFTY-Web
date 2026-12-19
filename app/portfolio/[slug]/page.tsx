@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CTABand } from "@/components/CTABand";
 import { PageHero } from "@/components/PageHero";
 import { localPortfolio } from "@/lib/content";
+import { smallPoster } from "@/lib/media";
 
 export function generateStaticParams() {
   return localPortfolio.map((item) => ({ slug: item.slug }));
@@ -11,8 +12,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const item = localPortfolio.find((p) => p.slug === slug);
-  if (!item) return { title: "Work not found | AMAGIFTY" };
-  return { title: `${item.title} | AMAGIFTY`, description: item.description };
+  if (!item) return { title: "Work not found", alternates: { canonical: `/portfolio/${slug}` } };
+  return { title: item.title, description: item.description, alternates: { canonical: `/portfolio/${item.slug}` } };
 }
 
 export default async function ProjectDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -38,7 +39,9 @@ export default async function ProjectDetailPage({ params }: { params: Promise<{ 
             <div style={{ background: "#121318", aspectRatio: "16 / 9", maxHeight: "72vh", overflow: "hidden" }}>
               <video
                 src={item.src}
-                poster={item.poster}
+                poster={smallPoster(item.poster)}
+                width={406}
+                height={720}
                 controls
                 playsInline
                 preload="none"

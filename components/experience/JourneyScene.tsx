@@ -9,6 +9,7 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
   const bead = useRef<THREE.Mesh>(null);
   const progressRef = useRef(progress);
   const smoothRef = useRef(0);
+  const lastDrawCountRef = useRef(-1);
   useEffect(() => { progressRef.current = progress; }, [progress]);
 
   // Technique 11: CatmullRomCurve3 passing through authored 3D points associated with sections
@@ -28,22 +29,32 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
     );
   }, []);
 
-  const { points, fullLine } = useMemo(() => {
+  const { points, fullLine, trailLine } = useMemo(() => {
     const pts = curve.getPoints(220);
-    const geom = new THREE.BufferGeometry().setFromPoints(pts);
-    const full = new THREE.Line(
-      geom,
-      new THREE.LineBasicMaterial({ color: "#8a7a60", transparent: true, opacity: 0.22 })
-    );
-    return { points: pts, fullLine: full };
+    const fullGeom = new THREE.BufferGeometry().setFromPoints(pts);
+    const fullMat = new THREE.LineBasicMaterial({ color: "#8a7a60", transparent: true, opacity: 0.22 });
+    const full = new THREE.Line(fullGeom, fullMat);
+
+    const trailGeom = new THREE.BufferGeometry().setFromPoints(pts);
+    trailGeom.setDrawRange(0, 2);
+    const trailMat = new THREE.LineBasicMaterial({ color: "#e2b86a", transparent: true, opacity: 0.85 });
+    const trail = new THREE.Line(trailGeom, trailMat);
+
+    return { points: pts, fullLine: full, trailLine: trail };
   }, [curve]);
 
-  const trailRef = useRef<THREE.Line | null>(null);
+  useEffect(() => {
+    return () => {
+      fullLine.geometry.dispose();
+      (fullLine.material as THREE.Material).dispose();
+      trailLine.geometry.dispose();
+      (trailLine.material as THREE.Material).dispose();
+    };
+  }, [fullLine, trailLine]);
 
   useFrame((state) => {
     const t = state.clock.getElapsedTime();
     const target = reduced ? 0.5 : Math.min(0.999, Math.max(0.001, progressRef.current));
-    // slightly faster catch-up so the story feels responsive
     smoothRef.current += (target - smoothRef.current) * (reduced ? 1 : 0.12);
     const p = Math.min(0.999, Math.max(0.001, smoothRef.current));
     const pt = curve.getPointAt(p);
@@ -57,21 +68,12 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
       group.current.rotation.y = Math.sin(t * 0.08) * 0.08;
     }
 
-    // Update trail line to show path traveled so far (lazily created once)
-    if (trailRef.current === null) {
-      const trail = new THREE.Line(
-        new THREE.BufferGeometry(),
-        new THREE.LineBasicMaterial({ color: "#e2b86a", transparent: true, opacity: 0.85 })
-      );
-      trailRef.current = trail;
-      group.current?.add(trail);
+    const count = Math.max(2, Math.floor(p * points.length));
+    if (count !== lastDrawCountRef.current) {
+      lastDrawCountRef.current = count;
+      trailLine.geometry.setDrawRange(0, count);
     }
-    const trailLine = trailRef.current;
-    const count = Math.max(2, Math.floor(p * (points.length - 1)));
-    trailLine.geometry.dispose();
-    trailLine.geometry = new THREE.BufferGeometry().setFromPoints(points.slice(0, count));
 
-    // gentle camera drift
     state.camera.position.x = Math.sin(t * 0.1) * 0.15 + pt.x * 0.05;
     state.camera.position.y = Math.cos(t * 0.08) * 0.08 + pt.y * 0.05;
     state.camera.lookAt(pt.x * 0.2, pt.y * 0.2, 0);
@@ -79,9 +81,8 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
 
   return (
     <group ref={group}>
-      {/* full path (dim); trail is added imperatively in useFrame */}
       <primitive object={fullLine} />
-      {/* section anchor markers */}
+      <primitive object={trailLine} />
       {[0, 0.22, 0.45, 0.7, 1].map((s, i) => {
         const markerPt = curve.getPointAt(s === 1 ? 0.999 : s);
         return (
@@ -91,7 +92,6 @@ function PathFollower({ progress, reduced }: { progress: number; reduced: boolea
           </mesh>
         );
       })}
-      {/* follower bead */}
       <mesh ref={bead}>
         <sphereGeometry args={[0.09, 28, 28]} />
         <meshStandardMaterial color="#f0c46c" emissive="#dea04a" emissiveIntensity={1.2} metalness={0.3} roughness={0.25} />

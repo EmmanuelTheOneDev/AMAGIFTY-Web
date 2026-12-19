@@ -3,8 +3,9 @@ import { PageHero } from "@/components/PageHero";
 import { SocialQuoteForm } from "@/components/SocialQuoteForm";
 
 export const metadata = {
-  title: "Request a Social Media Quote | AMAGIFTY",
+  title: "Request a Social Media Quote",
   description: "Request a custom social media management quote from AMAGIFTY.",
+  alternates: { canonical: "/request-social-media-quote" },
 };
 
 export default function SocialQuotePage() {

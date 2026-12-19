@@ -9,7 +9,7 @@ export default function NotFound() {
         title="THIS PAGE DRIFTED OFF."
         description="The page you are looking for may have moved or may not exist yet."
         imageSrc="/media/portfolio/posters/P01-poster.jpg"
-        imageAlt=""
+        imageAlt="AMAGIFTY event moment"
       />
       <section className="section" style={{ background: "var(--paper)" }}>
         <div className="container stack" style={{ maxWidth: "48rem" }}>

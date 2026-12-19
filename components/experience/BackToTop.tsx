@@ -2,10 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { usePrefersReducedMotion } from "./useMediaPrefs";
+import { useOverlayBlocked } from "./useOverlayBlocked";
 
 export function BackToTop() {
   const [show, setShow] = useState(false);
   const reduced = usePrefersReducedMotion();
+  const blocked = useOverlayBlocked(".site-footer, .form-shell");
 
   useEffect(() => {
     const onScroll = () => setShow(window.scrollY > 700);
@@ -24,7 +26,7 @@ export function BackToTop() {
   return (
     <button
       type="button"
-      className={`back-to-top ${show ? "back-to-top-visible" : ""}`}
+      className={`back-to-top ${show && !blocked ? "back-to-top-visible" : ""}`}
       onClick={scrollTop}
       aria-label="Back to top"
     >

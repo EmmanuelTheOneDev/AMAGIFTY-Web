@@ -13,6 +13,7 @@ export type PortfolioItem = {
   categoryLabel: string;
   kind: "video" | "image";
   src: string;
+  mobileSrc?: string;
   poster?: string;
   alt: string;
   description: string;
@@ -33,6 +34,7 @@ export const localPortfolio: PortfolioItem[] = [
     categoryLabel: "Wedding / Detail",
     kind: "video",
     src: "/media/portfolio/previews/P03.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/P03.mp4",
     poster: "/media/portfolio/posters/P03-poster.jpg",
     alt: "Event decor details captured by AMAGIFTY",
     description: "Proposal moments captured with care.",
@@ -48,6 +50,7 @@ export const localPortfolio: PortfolioItem[] = [
     categoryLabel: "Wedding",
     kind: "video",
     src: "/media/portfolio/previews/L12.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/L12.mp4",
     poster: "/media/portfolio/posters/L12-poster.jpg",
     alt: "Traditional wedding coverage by AMAGIFTY",
     description: "Traditional wedding coverage. A moment captured with care.",
@@ -63,6 +66,7 @@ export const localPortfolio: PortfolioItem[] = [
     categoryLabel: "Birthday",
     kind: "video",
     src: "/media/portfolio/previews/L01.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/L01.mp4",
     poster: "/media/portfolio/posters/L01-poster.jpg",
     alt: "70th birthday event coverage by AMAGIFTY",
     description: "Birthday celebration coverage. A moment captured with care.",
@@ -79,6 +83,7 @@ export const localPortfolio: PortfolioItem[] = [
     categoryLabel: "Celebration",
     kind: "video",
     src: "/media/portfolio/previews/L10.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/L10.mp4",
     poster: "/media/portfolio/posters/L10-poster.jpg",
     alt: "Mother's Day celebration highlights by AMAGIFTY",
     description: "Celebration highlights. A moment captured with care.",
@@ -88,14 +93,15 @@ export const localPortfolio: PortfolioItem[] = [
   },
   {
     id: "l07",
-    slug: "ofm-tradefare-highlights",
-    title: "OFM Tradefare Highlights",
+    slug: "ofm-trade-fair-highlights",
+    title: "OFM Trade Fair Highlights",
     category: "corporate",
     categoryLabel: "Corporate",
     kind: "video",
     src: "/media/portfolio/previews/L07.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/L07.mp4",
     poster: "/media/portfolio/posters/L07-poster.jpg",
-    alt: "OFM Tradefare event highlights by AMAGIFTY",
+    alt: "OFM Trade Fair event highlights by AMAGIFTY",
     description: "Trade fair event coverage. A moment captured with care.",
     approved: false,
     featured: true,
@@ -103,14 +109,14 @@ export const localPortfolio: PortfolioItem[] = [
   },
   {
     id: "l13",
-    slug: "ofm-tradefare-bts",
-    title: "OFM Tradefare BTS",
+    slug: "ofm-trade-fair-bts",
+    title: "OFM Trade Fair BTS",
     category: "corporate",
     categoryLabel: "Behind the Scenes",
     kind: "video",
     src: "/media/portfolio/previews/L13.mp4",
     poster: "/media/portfolio/posters/L13-poster.jpg",
-    alt: "Behind-the-scenes coverage at OFM Tradefare by AMAGIFTY",
+    alt: "Behind-the-scenes coverage at OFM Trade Fair by AMAGIFTY",
     description: "Behind-the-scenes coverage. A moment captured with care.",
     approved: false,
     featured: false,
@@ -119,14 +125,15 @@ export const localPortfolio: PortfolioItem[] = [
   {
     id: "p01",
     slug: "proposal-moment-01",
-    title: "Proposal Moment",
+    title: "Proposal Moment I",
     category: "detail",
     categoryLabel: "Proposal",
     kind: "video",
     src: "/media/portfolio/previews/P01.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/P01.mp4",
     poster: "/media/portfolio/posters/P01-poster.jpg",
     alt: "Proposal moment captured by AMAGIFTY",
-    description: "A proposal moment captured with care.",
+    description: "An intimate proposal moment captured with care.",
     approved: false,
     featured: false,
     source: "local-preview",
@@ -134,35 +141,20 @@ export const localPortfolio: PortfolioItem[] = [
   {
     id: "p02",
     slug: "proposal-moment-02",
-    title: "Proposal Moment",
+    title: "Proposal Moment II",
     category: "detail",
     categoryLabel: "Proposal",
     kind: "video",
     src: "/media/portfolio/previews/P02.mp4",
+    mobileSrc: "/media/portfolio/previews/mobile/P02.mp4",
     poster: "/media/portfolio/posters/P02-poster.jpg",
-    alt: "Proposal moment captured by AMAGIFTY",
-    description: "A proposal moment captured with care.",
+    alt: "Proposal celebration captured by AMAGIFTY",
+    description: "Quiet details and reaction from a surprise proposal.",
     approved: false,
     featured: false,
     source: "local-preview",
   },
 ];
-
-/** Supplementary Unsplash imagery for atmosphere only â€” never presented as AMAGIFTY work. */
-export const unsplash = {
-  hero:
-    "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
-  wedding:
-    "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1200&q=80",
-  celebration:
-    "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
-  corporate:
-    "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
-  social:
-    "https://images.unsplash.com/photo-1611162617213-7d7a39e9b1d7?auto=format&fit=crop&w=1200&q=80",
-  about:
-    "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1200&q=80",
-} as const;
 
 export const weddingPackages = [
   {

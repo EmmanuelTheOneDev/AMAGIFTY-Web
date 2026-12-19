@@ -7,6 +7,7 @@ import { RouteWipe } from "@/components/experience/RouteWipe";
 import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
+import { site } from "@/lib/site";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -31,6 +32,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(site.url),
   title: {
     default: "AMAGIFTY Visuals & Events",
     template: "%s | AMAGIFTY",
@@ -41,6 +43,21 @@ export const metadata: Metadata = {
     title: "AMAGIFTY Visuals & Events",
     description: "Premium event coverage, content creation and social media management.",
     type: "website",
+    siteName: "AMAGIFTY Visuals & Events",
+    images: [
+      {
+        url: "/media/og-amagifty.jpg",
+        width: 1200,
+        height: 630,
+        alt: "AMAGIFTY Visuals & Events",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "AMAGIFTY Visuals & Events",
+    description: "Premium event coverage, content creation and social media management.",
+    images: ["/media/og-amagifty.jpg"],
   },
 };
 

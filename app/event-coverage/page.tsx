@@ -1,13 +1,14 @@
-import Image from "next/image";
 import Link from "next/link";
 import { CTABand } from "@/components/CTABand";
+import { CoverImage } from "@/components/CoverImage";
 import { PageHero } from "@/components/PageHero";
 import { PackageCard } from "@/components/PackageCard";
 import { addOns, eventTypes, weddingPackages } from "@/lib/content";
 
 export const metadata = {
-  title: "Event Coverage & Content Creation | AMAGIFTY",
+  title: "Event Coverage & Content Creation",
   description: "Wedding packages, event coverage and content creation by AMAGIFTY Visuals & Events.",
+  alternates: { canonical: "/event-coverage" },
 };
 
 export default function EventCoveragePage() {
@@ -30,7 +31,7 @@ export default function EventCoveragePage() {
               <h2 className="h2" style={{ fontFamily: "var(--font-display), serif", fontWeight: 500 }}>Weddings, celebrations and corporate events.</h2>
               <p className="lead">
                 Our event work spans weddings, birthdays, bridal and baby showers, anniversaries,
-                proposals, corporate events and other celebrations. If your event is different, tell us ,
+                proposals, corporate events and other celebrations. If your event is different, tell us,
                 we will shape coverage around it.
               </p>
               <ul className="grid-2" style={{ gap: "0.6rem 1.5rem", marginTop: "0.5rem" }}>
@@ -39,7 +40,7 @@ export default function EventCoveragePage() {
               <p><Link href="/book-event" className="btn btn-primary magnetic" data-magnetic>Book Your Event</Link></p>
             </div>
             <div style={{ position: "relative", minHeight: "24rem", overflow: "hidden", background: "#1a1a1d" }}>
-              <Image src="/media/portfolio/posters/L01-poster.jpg" alt="Celebration atmosphere" fill sizes="(max-width: 700px) 100vw, 50vw" style={{ objectFit: "cover" }} />
+              <CoverImage src="/media/portfolio/posters/L01-poster.jpg" alt="Celebration atmosphere" width={1080} height={1920} sizes="(max-width: 700px) 100vw, 50vw" />
             </div>
           </div>
         </div>

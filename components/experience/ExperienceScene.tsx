@@ -21,10 +21,10 @@ function ExplodedAssembly({ progress, reduced }: { progress: number; reduced: bo
 
   const pieces = useMemo<PieceDef[]>(
     () => [
-      { pos: [0, 0.1, 0], rot: [0, 0, 0], scale: [2.1, 2.9], explode: [0, 0.2, 1.1], img: "/media/portfolio/posters/L12-poster.jpg" },
-      { pos: [-1.35, 0.45, 0.45], rot: [0, 0.28, -0.05], scale: [1.0, 1.45], explode: [-2.2, 1.1, 1.9], img: "/media/portfolio/posters/P03-poster.jpg" },
-      { pos: [1.3, -0.2, 0.35], rot: [0, -0.26, 0.04], scale: [1.0, 1.4], explode: [2.3, -1.0, 1.7], img: "/media/portfolio/posters/L01-poster.jpg" },
-      { pos: [0.15, -1.15, 0.55], rot: [0.12, 0.08, 0.02], scale: [1.15, 0.78], explode: [0.4, -2.0, 2.0], img: "/media/portfolio/posters/L07-poster.jpg" },
+      { pos: [0, 0.1, 0], rot: [0, 0, 0], scale: [2.1, 2.9], explode: [0, 0.2, 1.1], img: "/media/portfolio/posters/tex/L12-poster.webp" },
+      { pos: [-1.35, 0.45, 0.45], rot: [0, 0.28, -0.05], scale: [1.0, 1.45], explode: [-2.2, 1.1, 1.9], img: "/media/portfolio/posters/tex/P03-poster.webp" },
+      { pos: [1.3, -0.2, 0.35], rot: [0, -0.26, 0.04], scale: [1.0, 1.4], explode: [2.3, -1.0, 1.7], img: "/media/portfolio/posters/tex/L01-poster.webp" },
+      { pos: [0.15, -1.15, 0.55], rot: [0.12, 0.08, 0.02], scale: [1.15, 0.78], explode: [0.4, -2.0, 2.0], img: "/media/portfolio/posters/tex/L07-poster.webp" },
     ],
     []
   );

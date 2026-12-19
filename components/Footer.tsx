@@ -9,7 +9,7 @@ export function Footer() {
       <div className="container">
         <div className="footer-grid">
           <div className="footer-brand">
-            <Link href="/" className="brand" aria-label="AMAGIFTY home">
+            <Link href="/" className="brand">
               <span className="brand-mark">AMAGIFTY</span>
               <span className="brand-sub">Visuals &amp; Events</span>
             </Link>

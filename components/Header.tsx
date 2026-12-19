@@ -7,7 +7,8 @@ import { site } from "@/lib/site";
 
 export function Header() {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  const [openPath, setOpenPath] = useState<string | null>(null);
+  const open = openPath === pathname;
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
@@ -20,10 +21,19 @@ export function Header() {
     };
   }, []);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPath(null);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
+
   return (
     <header className={`site-header ${scrolled ? "header-scrolled" : ""}`}>
       <div className="container header-inner">
-        <Link href="/" className="brand" aria-label="AMAGIFTY Visuals and Events home" onClick={() => setOpen(false)}>
+        <Link href="/" className="brand" onClick={() => setOpenPath(null)}>
           <span className="brand-mark">AMAGIFTY</span>
           <span className="brand-sub">Visuals &amp; Events</span>
         </Link>
@@ -51,7 +61,7 @@ export function Header() {
           aria-label={open ? "Close menu" : "Open menu"}
           aria-expanded={open}
           aria-controls="mobile-nav"
-          onClick={() => setOpen((v) => !v)}
+          onClick={() => setOpenPath((prev) => (prev === pathname ? null : pathname))}
         >
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
             {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -67,12 +77,15 @@ export function Header() {
               href={item.href}
               className="nav-link"
               aria-current={pathname === item.href ? "page" : undefined}
-              onClick={() => setOpen(false)}
+              onClick={() => setOpenPath(null)}
             >
               {item.label}
             </Link>
           ))}
-          <Link href="/book-event" className="btn btn-primary" onClick={() => setOpen(false)}>
+          <Link href="/request-social-media-quote" className="nav-link" onClick={() => setOpenPath(null)}>
+            Request a Social Media Quote
+          </Link>
+          <Link href="/book-event" className="btn btn-primary" onClick={() => setOpenPath(null)}>
             Book an Event
           </Link>
         </nav>
